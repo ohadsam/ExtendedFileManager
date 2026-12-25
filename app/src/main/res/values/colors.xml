@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- RemoteViews-based home-screen widgets can't reach the in-app Compose theme (Theme.kt/Color.kt), so they get this small day/night pair of their own; values-night/colors.xml overrides each one. -->
+<resources>
+    <color name="widget_background">#FFFFFF</color>
+    <color name="widget_text_primary">#2E5C8A</color>
+    <color name="widget_text_secondary">#666666</color>
+</resources>

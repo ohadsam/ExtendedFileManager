@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.25.0 (2026-12-25)
+
+- Phase 19 is fully done: three real Android home-screen widgets
+  (storage-at-a-glance, a quick-actions row for Favorites/Duplicates/
+  Search, and up to 3 recently-modified files) can now be added via
+  the OS's own "Add widget" picker, each tapping straight through to
+  its owning screen. A new long-press-the-launcher-icon shortcuts
+  menu offers the same three destinations.
+- Added a real emulator-based UI test (`ScreenshotJourneyTest`, run
+  on an Android emulator in CI via a new `ui-tests.yml` workflow) that
+  walks every drawer screen from a cold start and saves a genuine
+  screenshot of each -- a first step toward real device screenshots
+  for the app store listing, and the beginning of this app's Compose
+  UI/E2E test suite.
+
 ## v0.24.0 (2026-11-23)
 
 - Phase 15 is done: a "Check for updates" button (Settings' new "About"
