@@ -49,6 +49,10 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Static app shortcuts (long-press the launcher icon): Duplicates/Favorites/Search, see res/xml/shortcuts.xml. -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
         </activity>
 
         <!-- Phase 6 needs Hilt-injected Workers (DuplicateScanWorker), so WorkManager's own
@@ -78,6 +82,41 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
+
+        <!-- Phase 19's originally-speced AppWidgetProvider family: storage-at-a-glance, quick
+             actions, and recent files, each the user's own choice to place via the OS "Add
+             widget" picker (see docs/PLAN.md Phase 19). android:exported must be true for every
+             widget provider: the launcher process, not this app, sends the update broadcasts. -->
+        <receiver
+            android:name=".widget.StorageWidgetProvider"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_storage" />
+        </receiver>
+        <receiver
+            android:name=".widget.QuickActionsWidgetProvider"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_quick_actions" />
+        </receiver>
+        <receiver
+            android:name=".widget.RecentFilesWidgetProvider"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_recent_files" />
+        </receiver>
     </application>
 
 </manifest>

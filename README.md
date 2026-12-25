@@ -128,13 +128,19 @@ first. An automatic low-storage widget landed next: it's enabled by default like
 other card, but only actually appears once free space (checked against a device-level
 `StatFs` reading, since nothing else in this app tracks real free space) drops below a
 threshold you can change in Settings -- a widget that surfaces itself, not one you have to
-notice and turn on. Layout export/import closes out Phase 19 -- any saved layout can be
-exported as a small text file via the share-sheet-adjacent `CreateDocument` picker, and
-imported back (on this device or another) as a new saved layout. Phase 20 (test & release
+notice and turn on. Layout export/import and the separate home-screen widget family close out
+Phase 19 for good: any saved layout can be exported as a small text file via the
+share-sheet-adjacent `CreateDocument` picker and imported back (on this device or another) as a
+new saved layout, and three real Android home-screen widgets (storage-at-a-glance, a 3-button
+quick-actions row, and recent files) can now be added via the OS's own "Add widget" picker, each
+tapping through to its owning screen. A new "long-press the launcher icon" static-shortcuts menu
+(Favorites/Duplicates/Search) rounds out the same follow-up. Phase 20 (test & release
 hardening) has now started: CI generates a Jacoco coverage
 report for the debug variant's unit tests on every push (not yet a pass/fail gate -- that
 needs real numbers to set a threshold against first, which this sandbox can't produce without
-running Gradle locally). See `docs/PLAN.md` for the full phase list.
+running Gradle locally), and a new emulator-based UI test (`ScreenshotJourneyTest` +
+`.github/workflows/ui-tests.yml`) walks every drawer screen on a real Android emulator in CI and
+uploads a genuine screenshot of each. See `docs/PLAN.md` for the full phase list.
 
 ## Building
 

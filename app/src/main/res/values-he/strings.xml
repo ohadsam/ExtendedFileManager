@@ -8,6 +8,8 @@
     <string name="whats_new_v37_body">מסך יומנים חדש שומר רשומה ניתנת לחיפוש, סינון וייצוא של פעולות האפליקציה, ומסך ביקורת חדש עוקב אחרי כל פעולת קובץ ביומן עמיד לשיבוש -- כדי שתמיד תדעו מה השתנה ומתי.</string>
     <string name="whats_new_v71_title">בדיקת עדכונים ושיתוף האפליקציה</string>
     <string name="whats_new_v71_body">הקטע החדש \"אודות\" בהגדרות יכול לבדוק גרסה חדשה ב-GitHub, להוריד אותה ולאמת את החתימה שלה לפני ההתקנה -- הפעם הראשונה והיחידה שהאפליקציה פונה לאינטרנט, ורק כשאתם לוחצים על הכפתור. אפשר גם לשתף את האפליקציה בוואטסאפ או במייל מאותו קטע.</string>
+    <string name="whats_new_v72_title">ווידג\'טים וקיצורי דרך למסך הבית</string>
+    <string name="whats_new_v72_body">לחיצה ארוכה על מסך הבית מוסיפה שלושה ווידג\'טים חדשים: שטח אחסון במבט אחד, פעולות מהירות למועדפים/כפילויות/חיפוש, וקבצים שעודכנו לאחרונה. לחיצה ארוכה על סמל האפליקציה נותנת את אותם שלושה כקיצורי דרך.</string>
 
     <string name="nav_drawer_open">פתח תפריט ניווט</string>
     <string name="nav_browse">עיון בקבצים</string>
@@ -416,4 +418,10 @@
     <string name="share_app_email_action">שתף במייל</string>
     <string name="share_app_text">הכירו את Extended File Manager, מנהל קבצים לאנדרואיד: %s</string>
     <string name="share_app_email_subject">Extended File Manager</string>
+    <string name="shortcut_duplicates_short">כפילויות</string>
+    <string name="shortcut_duplicates_long">סריקת כפילויות</string>
+    <string name="shortcut_favorites_short">מועדפים</string>
+    <string name="shortcut_favorites_long">פתח מועדפים</string>
+    <string name="shortcut_search_short">חיפוש</string>
+    <string name="shortcut_search_long">חיפוש קבצים</string>
 </resources>

@@ -28,6 +28,7 @@ com.efm.filemanager/
   data/prefs/          (Phase 2+) DataStore-backed preferences repository (appearance, language, defaults) — shared by every settings-adjacent feature, not reinvented per screen
   data/update/         (Phase 15+) GitHub-Releases update check, APK download, signing-certificate verification — this app's only network access
   data/share/          (Phase 16+) share-sheet Intent factories — file sharing (ShareIntentFactory) and sharing the app itself (AppShareFactory)
+  widget/              (Phase 19+) home-screen AppWidgetProvider family (storage/quick-actions/recent-files) — reaches Hilt bindings via a WidgetEntryPoint, since AppWidgetProvider isn't one of Hilt's @AndroidEntryPoint component types
   domain/              (Phase 1+) use cases, models
   ui/feature/<name>/   (Phase 1+) one package per feature screen (browse, settings, favorites, duplicates, logs, audit, update, ...)
 ```

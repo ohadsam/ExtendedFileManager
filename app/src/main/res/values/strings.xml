@@ -8,6 +8,8 @@
     <string name="whats_new_v37_body">A new Logs screen keeps a searchable, filterable, exportable record of what the app does, and a new Audit screen tracks every file operation in a tamper-evident log -- so you always know what changed and when.</string>
     <string name="whats_new_v71_title">Check for updates &amp; share the app</string>
     <string name="whats_new_v71_body">Settings\' new \"About\" section can check for a newer version on GitHub, download it, and verify its signature before installing -- the app\'s first and only network access, and only when you tap the button. You can also share the app via WhatsApp or email from the same section.</string>
+    <string name="whats_new_v72_title">Home-screen widgets &amp; shortcuts</string>
+    <string name="whats_new_v72_body">Long-press your home screen to add three new widgets: storage at a glance, quick actions for Favorites/Duplicates/Search, and recently-modified files. Long-press the app icon for the same three as shortcuts.</string>
 
     <string name="nav_drawer_open">Open navigation menu</string>
     <string name="nav_browse">Browse</string>
@@ -416,4 +418,10 @@
     <string name="share_app_email_action">Share via email</string>
     <string name="share_app_text">Check out Extended File Manager, a file manager for Android: %s</string>
     <string name="share_app_email_subject">Extended File Manager</string>
+    <string name="shortcut_duplicates_short">Duplicates</string>
+    <string name="shortcut_duplicates_long">Scan duplicates</string>
+    <string name="shortcut_favorites_short">Favorites</string>
+    <string name="shortcut_favorites_long">Open favorites</string>
+    <string name="shortcut_search_short">Search</string>
+    <string name="shortcut_search_long">Search files</string>
 </resources>
