@@ -17,22 +17,6 @@ requirement-to-phase mapping live in `docs/PLAN.md` — read that first for
   without updating this note and re-justifying it the same way the `INTERNET` permission's own
   manifest comment does.
 
-## Release signing (needed for the update checker to actually work end-to-end)
-
-`app/build.gradle.kts`'s `release` build type only signs with a real key when
-`RELEASE_KEYSTORE_PATH`/`RELEASE_KEYSTORE_PASSWORD`/`RELEASE_KEY_ALIAS`/`RELEASE_KEY_PASSWORD`
-are set (CI reads them from repo secrets — `RELEASE_KEYSTORE_BASE64` plus the three
-passwords/alias — decoding the keystore to a temp file only when that secret exists; see
-`.github/workflows/android-ci.yml`'s "Decode release keystore" step). **Until a real keystore is
-generated and those secrets are added to the repo, `release` stays unsigned, same as always** —
-CI still builds and R8-shrinks it, but nobody can actually install it as an update, since Android
-refuses to install an "update" whose signing certificate doesn't match the currently-installed
-app's. Generating that keystore, deciding where it's backed up, and adding the GitHub secrets is
-a one-time step outside what any sandbox session can do on its own (it's a durable secret with
-permanent consequences if lost — losing it means no future release can ever update an install
-signed with the old one) — flag it to whoever owns the repo rather than generating one blindly.
-Every release from the first signed one onward must keep using that exact same key.
-
 ## Package layout (grows as phases land — do not pre-create empty packages)
 
 ```
@@ -129,3 +113,8 @@ Use the repo-local `release-checklist` skill (`.claude/skills/release-checklist/
 before considering any batch of work "done": version bump, What's New entry,
 multi-persona review (system architect / UI expert / UX expert / QA
 architect), docs/skills refresh, CI green, then merge.
+
+### Publishing the APK (GitHub Release)
+
+`.github/workflows/release.yml` ("Release build", run by hand or on a `v*` tag) builds the **signed** release APK and publishes a GitHub Release `v<versionName>-b<versionCode>` with `ExtendedFileManager-<ver>-b<code>.apk`, `ExtendedFileManager.apk` and `ExtendedFileManager.apk.sha256` (stable names: the OS APPs & Downs store links `releases/latest/download/ExtendedFileManager.apk`). Signing comes ONLY from the Actions secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` (`efm`), `KEY_PASSWORD`; the workflow refuses to run without them, and `app/build.gradle.kts` signs only when `KEYSTORE_FILE` is set (CI's `assembleRelease` stays an unsigned check build). Never commit a keystore. Bump `versionCode` (it is hard-coded) with every published version, or the new APK will not install as an update. The key is the only way to publish updates that install over an existing install: keep it in a password manager.
+

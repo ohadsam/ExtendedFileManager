@@ -22,20 +22,16 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    // Phase 15's update checker needs real installs-as-an-update to ever work: Android refuses
-    // to install an "update" whose signing certificate doesn't match the already-installed app's,
-    // so every release from now on needs the *same* stable key, not whatever ad-hoc signing (or
-    // none at all) `assembleRelease` produced before this mattered. Reads from CI secrets/local
-    // env vars rather than a committed keystore; with none set, `release` stays unsigned exactly
-    // like before this change, so CI (which has none of these secrets yet) keeps passing as-is.
-    val releaseKeystorePath = System.getenv("RELEASE_KEYSTORE_PATH")
+    // Release signing comes from the Actions secrets (.github/workflows/release.yml). Without them the release
+    // build stays unsigned, so a CI check build can never be installed or published by mistake.
     signingConfigs {
-        if (releaseKeystorePath != null) {
-            create("release") {
-                storeFile = file(releaseKeystorePath)
-                storePassword = System.getenv("RELEASE_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("RELEASE_KEY_ALIAS")
-                keyPassword = System.getenv("RELEASE_KEY_PASSWORD")
+        create("release") {
+            val keystorePath = System.getenv("KEYSTORE_FILE")
+            if (keystorePath != null) {
+                storeFile = file(keystorePath)
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KEY_ALIAS")
+                keyPassword = System.getenv("KEY_PASSWORD")
             }
         }
     }
@@ -48,7 +44,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            if (releaseKeystorePath != null) {
+            if (System.getenv("KEYSTORE_FILE") != null) {
                 signingConfig = signingConfigs.getByName("release")
             }
         }
