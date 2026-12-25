@@ -61,6 +61,10 @@ jobs:
       - name: Assemble debug APK
         run: ./gradlew assembleDebug
 
+      # Deliberately unsigned here (no KEYSTORE_FILE env var set) -- this is just a check build
+      # verifying the release variant still compiles/R8-shrinks cleanly. The real, signed release
+      # build lives in .github/workflows/release.yml, run separately (by hand or a v* tag); see
+      # CLAUDE.md's "Publishing the APK" section.
       - name: Assemble release APK (R8/ProGuard)
         run: ./gradlew assembleRelease
 

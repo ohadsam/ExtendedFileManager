@@ -10,6 +10,12 @@ requirement-to-phase mapping live in `docs/PLAN.md` — read that first for
 - Hilt (DI), Room (local DB), Coroutines/Flow (async), WorkManager (background jobs: weekly log purge, duplicate scans).
 - Coil (images), Media3/ExoPlayer (video/audio), Android `PdfRenderer` (PDF preview).
 - `androidx.security.crypto` (Keystore-backed encryption) for sensitive prefs and the encrypted vault.
+- **Network access exists, but exactly one call, user-initiated only.** `data/update/UpdateCheckRepository`
+  (Settings' "Check for updates" button) is this app's only code path that ever touches the
+  internet — plain `HttpURLConnection` against GitHub's public Releases API, no new networking
+  dependency. Never add a second network call, and never make this one automatic/background,
+  without updating this note and re-justifying it the same way the `INTERNET` permission's own
+  manifest comment does.
 
 ## Package layout (grows as phases land — do not pre-create empty packages)
 
@@ -20,8 +26,10 @@ com.efm.filemanager/
   ui/theme/           Color.kt, Theme.kt, Type.kt
   data/                (Phase 1+) repositories, Room entities/DAOs, SAF/MediaStore access
   data/prefs/          (Phase 2+) DataStore-backed preferences repository (appearance, language, defaults) — shared by every settings-adjacent feature, not reinvented per screen
+  data/update/         (Phase 15+) GitHub-Releases update check, APK download, signing-certificate verification — this app's only network access
+  data/share/          (Phase 16+) share-sheet Intent factories — file sharing (ShareIntentFactory) and sharing the app itself (AppShareFactory)
   domain/              (Phase 1+) use cases, models
-  ui/feature/<name>/   (Phase 1+) one package per feature screen (browse, settings, favorites, duplicates, logs, audit, ...)
+  ui/feature/<name>/   (Phase 1+) one package per feature screen (browse, settings, favorites, duplicates, logs, audit, update, ...)
 ```
 
 ## Conventions
