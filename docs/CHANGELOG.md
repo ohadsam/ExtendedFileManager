@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.25.1 (2026-12-25)
+
+- **Critical fix: the app crashed on launch on every real device/emulator.**
+  `Theme.ExtendedFileManager` inherited from a plain `android:Theme.Material`
+  instead of an AppCompat-descended theme, which `MainActivity` (an
+  `AppCompatActivity`) requires -- the first time this app was ever actually
+  run (this new screenshot test's own emulator), it crashed immediately with
+  "You need to use a Theme.AppCompat theme". Fixed by inheriting from
+  `Theme.AppCompat.DayNight.NoActionBar` instead. This had been present since
+  the app's very first commit; nothing in CI (which never runs on a device)
+  could have caught it before now.
+
 ## v0.25.0 (2026-12-25)
 
 - Phase 19 is fully done: three real Android home-screen widgets

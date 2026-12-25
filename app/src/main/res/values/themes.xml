@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.ExtendedFileManager" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- MainActivity extends AppCompatActivity (needed for Settings' per-app language switch via
+         AppCompatDelegate, see MainActivity's own doc comment): AppCompatActivity requires an
+         AppCompat-descended theme or it crashes at launch with "You need to use a Theme.AppCompat
+         theme" (IllegalStateException), a bug this app's own first-ever emulator run just caught,
+         since nothing ran it on a real device/emulator before. Compose owns all real theming
+         (Theme.kt's light/dark/dynamic-color logic); this is just the minimum AppCompat parent
+         that satisfies the framework requirement. -->
+    <style name="Theme.ExtendedFileManager" parent="Theme.AppCompat.DayNight.NoActionBar" />
 </resources>
