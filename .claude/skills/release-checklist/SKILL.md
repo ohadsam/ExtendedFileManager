@@ -51,7 +51,12 @@ Not one merged skim. Each persona looks for different things; do all four, in or
    tell-tale symptom: the run completes instantly with conclusion "failure", zero jobs ever
    created, and the run's displayed name falls back to the file path because GitHub couldn't even
    read the `name:` field). Route the secret through that step's own `env:` first, then test
-   `env.SOME_VAR` in `if:` instead. Does a non-obvious piece of logic (a
+   `env.SOME_VAR` in `if:` instead. **Splitting a function/composable out of a file to fix
+   `TooManyFunctions` (item above): check every symbol the moved code calls that still lives in
+   the old file.** Kotlin's top-level `private` is file-scoped, not package-scoped, unlike Java's
+   package-private -- a helper the moved code already called that used to be fine as `private`
+   now needs `internal` (or it won't compile at all, caught only by the Kotlin compiler step
+   nested inside the "Android Lint" CI step, not by ktlint/detekt). Does a non-obvious piece of logic (a
    platform quirk, a workaround, a deliberate scope boundary) have a short comment explaining why,
    and is anything commented that didn't need it (self-explanatory code restated in prose)?
 2. **UI expert.** Compose conventions: no business logic inside composables, state hoisted
