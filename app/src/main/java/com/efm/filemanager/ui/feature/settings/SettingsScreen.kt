@@ -170,7 +170,7 @@ private fun SettingsBody(
 }
 
 @Composable
-private fun SectionHeader(
+internal fun SectionHeader(
     title: String,
     infoDescription: String? = null,
 ) {
