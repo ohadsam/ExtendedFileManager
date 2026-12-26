@@ -15,9 +15,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
-/** A call-to-action button for [EmptyState], bundled so the composable itself stays under the parameter limit. */
-data class EmptyStateAction(val label: String, val onClick: () -> Unit)
-
 /**
  * A consistent, centered "nothing here yet" state: an icon, a title, an optional body line, and
  * an optional call-to-action button. Always fills the available space itself (unlike a bare
