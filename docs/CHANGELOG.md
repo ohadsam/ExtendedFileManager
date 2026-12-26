@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.30.0 (2026-12-26)
+
+- Convert now shows real progress instead of a plain spinner: a
+  percentage, polled from Media3 Transformer's own progress API while
+  the export runs. The spinner stays indeterminate until Transformer
+  finishes analyzing the input and progress actually becomes
+  available, rather than sitting at a misleading 0%.
+
 ## v0.29.1 (2026-12-26)
 
 - Security maintenance: upgraded the build toolchain (Android Gradle
