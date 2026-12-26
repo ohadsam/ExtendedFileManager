@@ -64,6 +64,12 @@ jobs:
       - name: Assemble debug APK
         run: ./gradlew assembleDebug
 
+      # Compile-checks app/src/androidTest -- no emulator needed for this, just the APK build --
+      # since nothing else in this job otherwise touches that source set at all; the tests
+      # themselves only actually run on an emulator, via the separate ui-tests.yml.
+      - name: Assemble instrumented test APK
+        run: ./gradlew assembleDebugAndroidTest
+
       # Deliberately unsigned here (no KEYSTORE_FILE env var set) -- this is just a check build
       # verifying the release variant still compiles/R8-shrinks cleanly. The real, signed release
       # build lives in .github/workflows/release.yml, run separately (by hand or a v* tag); see

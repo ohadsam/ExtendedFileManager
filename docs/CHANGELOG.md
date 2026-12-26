@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.32.2 (2026-12-26)
+
+- Added an instrumented encrypt/decrypt round-trip test for the Vault's
+  file crypto (needs a real Keystore, so it runs on the emulator, not
+  as a plain unit test), plus a CI step that compile-checks every
+  instrumented test on every push instead of only when one actually runs.
+
 ## v0.32.1 (2026-12-26)
 
 - CI now fails a push if unit test line coverage drops below 3%
