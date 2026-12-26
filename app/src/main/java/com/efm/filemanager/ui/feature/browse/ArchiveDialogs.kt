@@ -1,6 +1,11 @@
 package com.efm.filemanager.ui.feature.browse
 
 import android.net.Uri
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -15,10 +20,12 @@ import com.efm.filemanager.ui.components.ArchiveProgressDialog
 import com.efm.filemanager.ui.components.ConflictPolicyDialog
 import com.efm.filemanager.ui.components.SegmentedOption
 import com.efm.filemanager.ui.components.SegmentedOptionRow
-import com.efm.filemanager.ui.components.TextInputDialog
 
 private const val DEFAULT_ARCHIVE_BASE_NAME = "Archive"
 
+// A dedicated dialog rather than the shared TextInputDialog: this is the only caller that needs
+// a format picker alongside the name field, and bolting that onto the shared component would
+// push it past detekt's parameter-count limit for every other, simpler caller too.
 @Composable
 internal fun CompressDialog(
     onDismiss: () -> Unit,
@@ -26,23 +33,36 @@ internal fun CompressDialog(
     selectedEntries: List<FileEntry>,
     parentUri: Uri,
 ) {
+    var name by remember { mutableStateOf(DEFAULT_ARCHIVE_BASE_NAME) }
     var format by remember { mutableStateOf(ArchiveFormat.ZIP) }
-    TextInputDialog(
-        title = stringResource(R.string.compress_title),
-        confirmLabel = stringResource(R.string.compress_confirm),
-        initialValue = DEFAULT_ARCHIVE_BASE_NAME,
-        extraContent = {
-            SegmentedOptionRow(
-                options = ArchiveFormat.compressible.map { option -> SegmentedOption(option, option.extension.uppercase()) },
-                selected = format,
-                onSelect = { format = it },
-            )
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.compress_title)) },
+        text = {
+            Column {
+                OutlinedTextField(value = name, onValueChange = { name = it }, singleLine = true)
+                SegmentedOptionRow(
+                    options = ArchiveFormat.compressible.map { option -> SegmentedOption(option, option.extension.uppercase()) },
+                    selected = format,
+                    onSelect = { format = it },
+                )
+            }
         },
-        onConfirm = { name ->
-            archiveViewModel.compress(selectedEntries, parentUri, ensureExtension(name, format), format)
-            onDismiss()
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    archiveViewModel.compress(selectedEntries, parentUri, ensureExtension(name, format), format)
+                    onDismiss()
+                },
+                enabled = name.isNotBlank(),
+            ) {
+                Text(stringResource(R.string.compress_confirm))
+            }
         },
-        onDismiss = onDismiss,
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) }
+        },
     )
 }
 

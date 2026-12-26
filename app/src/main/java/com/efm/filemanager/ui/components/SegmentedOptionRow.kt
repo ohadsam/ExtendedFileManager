@@ -10,8 +10,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
-data class SegmentedOption<T>(val value: T, val label: String)
-
 /** A compact alternative to a column of radio buttons for a short list of single-choice options. */
 @Composable
 fun <T> SegmentedOptionRow(
