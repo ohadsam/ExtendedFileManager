@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.28.0 (2026-12-26)
+
+- Compress/Extract now also supports 7z (create and extract) and RAR
+  (extract only, since RAR's compression format is proprietary and has
+  no free, legal writer). The compress dialog gained a format picker;
+  extract auto-detects the format from the archive's own file extension.
+
 ## v0.27.0 (2026-12-26)
 
 - Visual polish round 2: every screen's "nothing here yet" message is

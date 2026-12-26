@@ -3,6 +3,7 @@ package com.efm.filemanager.ui.feature.browse
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.efm.filemanager.data.archive.ArchiveFormat
 import com.efm.filemanager.data.archive.ArchiveRepository
 import com.efm.filemanager.data.archive.ConflictPolicy
 import com.efm.filemanager.data.documenttree.FileOperationsRepository
@@ -48,12 +49,13 @@ class ArchiveViewModel
             entries: List<FileEntry>,
             parentUri: Uri,
             archiveName: String,
+            format: ArchiveFormat,
         ) {
             _uiState.value = ArchiveUiState(isRunning = true, isCompressing = true)
             job =
                 viewModelScope.launch {
                     val result =
-                        archiveRepository.compress(entries, parentUri, archiveName) { count ->
+                        archiveRepository.compress(entries, parentUri, archiveName, format) { count ->
                             _uiState.update { it.copy(processedCount = count) }
                         }
                     finish(result)

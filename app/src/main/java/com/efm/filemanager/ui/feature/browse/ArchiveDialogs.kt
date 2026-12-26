@@ -1,18 +1,31 @@
 package com.efm.filemanager.ui.feature.browse
 
 import android.net.Uri
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.efm.filemanager.R
+import com.efm.filemanager.data.archive.ArchiveFormat
 import com.efm.filemanager.domain.model.FileEntry
 import com.efm.filemanager.ui.components.ArchiveProgressDialog
 import com.efm.filemanager.ui.components.ConflictPolicyDialog
-import com.efm.filemanager.ui.components.TextInputDialog
+import com.efm.filemanager.ui.components.SegmentedOption
+import com.efm.filemanager.ui.components.SegmentedOptionRow
 
-private const val DEFAULT_ARCHIVE_NAME = "Archive.zip"
+private const val DEFAULT_ARCHIVE_BASE_NAME = "Archive"
 
+// A dedicated dialog rather than the shared TextInputDialog: this is the only caller that needs
+// a format picker alongside the name field, and bolting that onto the shared component would
+// push it past detekt's parameter-count limit for every other, simpler caller too.
 @Composable
 internal fun CompressDialog(
     onDismiss: () -> Unit,
@@ -20,15 +33,36 @@ internal fun CompressDialog(
     selectedEntries: List<FileEntry>,
     parentUri: Uri,
 ) {
-    TextInputDialog(
-        title = stringResource(R.string.compress_title),
-        confirmLabel = stringResource(R.string.compress_confirm),
-        initialValue = DEFAULT_ARCHIVE_NAME,
-        onConfirm = { name ->
-            archiveViewModel.compress(selectedEntries, parentUri, ensureZipExtension(name))
-            onDismiss()
+    var name by remember { mutableStateOf(DEFAULT_ARCHIVE_BASE_NAME) }
+    var format by remember { mutableStateOf(ArchiveFormat.ZIP) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.compress_title)) },
+        text = {
+            Column {
+                OutlinedTextField(value = name, onValueChange = { name = it }, singleLine = true)
+                SegmentedOptionRow(
+                    options = ArchiveFormat.compressible.map { option -> SegmentedOption(option, option.extension.uppercase()) },
+                    selected = format,
+                    onSelect = { format = it },
+                )
+            }
         },
-        onDismiss = onDismiss,
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    archiveViewModel.compress(selectedEntries, parentUri, ensureExtension(name, format), format)
+                    onDismiss()
+                },
+                enabled = name.isNotBlank(),
+            ) {
+                Text(stringResource(R.string.compress_confirm))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) }
+        },
     )
 }
 
@@ -112,9 +146,15 @@ internal fun buildSelectionBarState(
 ): SelectionBarState =
     SelectionBarState(
         selectedCount = selectedUris.size,
-        canExtract = selectedEntries.singleOrNull()?.name?.endsWith(".zip", ignoreCase = true) == true,
+        canExtract = selectedEntries.singleOrNull()?.name?.let { ArchiveFormat.fromFileName(it) != null } == true,
         actions = selectionActions,
         archiveActions = archiveActions,
     )
 
-internal fun ensureZipExtension(name: String): String = if (name.endsWith(".zip", ignoreCase = true)) name else "$name.zip"
+internal fun ensureExtension(
+    name: String,
+    format: ArchiveFormat,
+): String {
+    val withoutKnownExtension = ArchiveFormat.fromFileName(name)?.let { name.substringBeforeLast('.') } ?: name
+    return "$withoutKnownExtension.${format.extension}"
+}

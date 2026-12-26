@@ -2,33 +2,31 @@ package com.efm.filemanager.data.archive
 
 import android.content.Context
 import android.net.Uri
-import android.webkit.MimeTypeMap
 import androidx.documentfile.provider.DocumentFile
 import com.efm.filemanager.data.documenttree.DocumentTreeRepository
 import com.efm.filemanager.data.documenttree.requireSingleDocument
 import com.efm.filemanager.data.documenttree.requireTreeDocument
-import com.efm.filemanager.data.documenttree.uniqueNameIn
 import com.efm.filemanager.data.security.PathGuard
-import com.efm.filemanager.data.security.PathTraversalException
-import com.efm.filemanager.data.security.isUnsafeName
 import com.efm.filemanager.domain.model.FileEntry
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.io.InputStream
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 import javax.inject.Inject
 
 private const val ZIP_MIME_TYPE = "application/zip"
-private const val DEFAULT_MIME_TYPE = "application/octet-stream"
+private const val SEVEN_ZIP_MIME_TYPE = "application/x-7z-compressed"
+private const val UNSUPPORTED_FORMAT_MESSAGE = "This archive format isn't supported"
 
 /**
- * Zip create/extract, streamed directly against SAF `content://` URIs (no temp-file copy).
- * Progress is reported as a running count rather than a percentage -- getting a true total
- * ahead of time would mean reading the whole archive twice, which isn't worth it for the
- * "how many files so far" feedback a progress dialog actually needs.
+ * Archive create/extract. Zip streams directly against SAF `content://` URIs (no temp-file copy);
+ * 7z and RAR need a real seekable file underneath them, so those two stage through the app's own
+ * cache dir instead -- see [SevenZipArchiveSupport] and [RarArchiveSupport]. Progress is reported
+ * as a running count rather than a percentage -- getting a true total ahead of time would mean
+ * reading the whole archive twice, which isn't worth it for the "how many files so far" feedback
+ * a progress dialog actually needs.
  */
 class ArchiveRepository
     @Inject
@@ -40,17 +38,23 @@ class ArchiveRepository
             entries: List<FileEntry>,
             targetParentUri: Uri,
             archiveName: String,
+            format: ArchiveFormat,
             onProgress: (Int) -> Unit,
         ): Result<Unit> =
             runCatching {
+                require(format.canCompress) { UNSUPPORTED_FORMAT_MESSAGE }
                 withContext(Dispatchers.IO) {
                     PathGuard.checkAllowed(targetParentUri)
                     PathGuard.checkNameAllowed(archiveName)
                     val targetParent = requireTreeDocument(context, targetParentUri)
+                    val mimeType = if (format == ArchiveFormat.SEVEN_ZIP) SEVEN_ZIP_MIME_TYPE else ZIP_MIME_TYPE
                     val archiveFile =
-                        requireNotNull(targetParent.createFile(ZIP_MIME_TYPE, archiveName)) { "Could not create archive" }
+                        requireNotNull(targetParent.createFile(mimeType, archiveName)) { "Could not create archive" }
                     val sources = collectCompressSources(entries)
-                    writeZip(archiveFile.uri, sources, onProgress)
+                    when (format) {
+                        ArchiveFormat.SEVEN_ZIP -> writeSevenZip(context, archiveFile.uri, sources, onProgress)
+                        else -> writeZip(archiveFile.uri, sources, onProgress)
+                    }
                     documentTreeRepository.refresh(targetParentUri)
                 }
             }
@@ -62,10 +66,15 @@ class ArchiveRepository
             onProgress: (Int) -> Unit,
         ): Result<Unit> =
             runCatching {
+                val format = requireNotNull(ArchiveFormat.fromFileName(archive.name)) { UNSUPPORTED_FORMAT_MESSAGE }
                 withContext(Dispatchers.IO) {
                     PathGuard.checkAllowed(targetParentUri)
                     val targetParent = requireTreeDocument(context, targetParentUri)
-                    readZip(archive.uri, targetParent, conflictPolicy, onProgress)
+                    when (format) {
+                        ArchiveFormat.ZIP -> readZip(archive.uri, targetParent, conflictPolicy, onProgress)
+                        ArchiveFormat.SEVEN_ZIP -> readSevenZip(context, archive.uri, targetParent, conflictPolicy, onProgress)
+                        ArchiveFormat.RAR -> readRar(context, archive.uri, targetParent, conflictPolicy, onProgress)
+                    }
                     documentTreeRepository.refresh(targetParentUri)
                 }
             }
@@ -126,14 +135,14 @@ class ArchiveRepository
             val dirCache = mutableMapOf<String, DocumentFile>()
             context.contentResolver.openInputStream(archiveUri)?.use { rawIn ->
                 ZipInputStream(rawIn).use { zipIn ->
-                    extractEntries(zipIn, targetParent, conflictPolicy, dirCache, onProgress)
+                    extractZipEntries(zipIn, targetParent, conflictPolicy, dirCache, onProgress)
                 }
             }
         }
 
         // Split out of readZip so the while/if body isn't nested inside two stream .use{} blocks --
         // that combination alone was enough to trip detekt's NestedBlockDepth.
-        private fun extractEntries(
+        private fun extractZipEntries(
             zipIn: ZipInputStream,
             targetParent: DocumentFile,
             conflictPolicy: ConflictPolicy,
@@ -145,58 +154,11 @@ class ArchiveRepository
             while (entry != null) {
                 if (!entry.isDirectory) {
                     val (parent, fileName) = resolveEntryParent(targetParent, entry.name, dirCache)
-                    if (writeEntry(parent, fileName, zipIn, conflictPolicy)) extractedCount++
+                    if (writeEntry(context, parent, fileName, zipIn, conflictPolicy)) extractedCount++
                     onProgress(extractedCount)
                 }
                 zipIn.closeEntry()
                 entry = zipIn.nextEntry
             }
-        }
-
-        private fun resolveEntryParent(
-            root: DocumentFile,
-            entryName: String,
-            dirCache: MutableMap<String, DocumentFile>,
-        ): Pair<DocumentFile, String> {
-            val segments = entryName.split('/').filter { it.isNotEmpty() }
-            if (segments.isEmpty() || segments.any(::isUnsafeName)) throw PathTraversalException(entryName)
-            var currentDir = root
-            var pathSoFar = ""
-            segments.dropLast(1).forEach { segment ->
-                pathSoFar = if (pathSoFar.isEmpty()) segment else "$pathSoFar/$segment"
-                currentDir =
-                    dirCache.getOrPut(pathSoFar) {
-                        val dir = currentDir
-                        requireNotNull(dir.findFile(segment) ?: dir.createDirectory(segment)) {
-                            "Could not create folder $segment"
-                        }
-                    }
-            }
-            return currentDir to segments.last()
-        }
-
-        private fun writeEntry(
-            parent: DocumentFile,
-            desiredName: String,
-            input: InputStream,
-            policy: ConflictPolicy,
-        ): Boolean {
-            val existing = parent.findFile(desiredName)
-            if (existing != null && policy == ConflictPolicy.SKIP) return false
-            if (existing != null && policy == ConflictPolicy.OVERWRITE) existing.delete()
-            val name = if (existing != null && policy == ConflictPolicy.RENAME) uniqueNameIn(parent, desiredName) else desiredName
-            val newFile = parent.createFile(guessMimeType(desiredName), name)
-            return if (newFile == null) {
-                false
-            } else {
-                context.contentResolver.openOutputStream(newFile.uri)?.use { output -> input.copyTo(output) }
-                true
-            }
-        }
-
-        private fun guessMimeType(fileName: String): String {
-            val extension = fileName.substringAfterLast('.', "")
-            if (extension.isEmpty()) return DEFAULT_MIME_TYPE
-            return MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension.lowercase()) ?: DEFAULT_MIME_TYPE
         }
     }

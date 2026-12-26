@@ -24,9 +24,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -46,6 +43,8 @@ import com.efm.filemanager.R
 import com.efm.filemanager.domain.model.AppearanceMode
 import com.efm.filemanager.domain.model.ViewMode
 import com.efm.filemanager.ui.components.InfoButton
+import com.efm.filemanager.ui.components.SegmentedOption
+import com.efm.filemanager.ui.components.SegmentedOptionRow
 import com.efm.filemanager.ui.components.labelRes
 import com.efm.filemanager.ui.feature.update.UpdateCheckActions
 import com.efm.filemanager.ui.feature.update.UpdateCheckDialog
@@ -204,32 +203,6 @@ private fun RadioOptionRow(
     ) {
         RadioButton(selected = selected, onClick = onClick)
         Text(label, modifier = Modifier.padding(start = 8.dp))
-    }
-}
-
-private data class SegmentedOption<T>(val value: T, val label: String)
-
-/** A compact alternative to a column of [RadioOptionRow]s for a short list of single-choice options. */
-@Composable
-private fun <T> SegmentedOptionRow(
-    options: List<SegmentedOption<T>>,
-    selected: T,
-    onSelect: (T) -> Unit,
-) {
-    SingleChoiceSegmentedButtonRow(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 4.dp),
-    ) {
-        options.forEachIndexed { index, option ->
-            SegmentedButton(
-                shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
-                selected = option.value == selected,
-                onClick = { onSelect(option.value) },
-                label = { Text(option.label) },
-            )
-        }
     }
 }
 
