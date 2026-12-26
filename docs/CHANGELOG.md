@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.33.0 (2026-12-26)
+
+- Added performance regression tests: hashing throughput on a large
+  in-memory payload, and the duplicate-scan grouping passes on a
+  100,000-file synthetic tree -- both plain JVM tests against the
+  real production logic, no device needed.
+
 ## v0.32.2 (2026-12-26)
 
 - Added an instrumented encrypt/decrypt round-trip test for the Vault's
