@@ -20,6 +20,7 @@ import javax.inject.Inject
 
 data class MediaConversionUiState(
     val isRunning: Boolean = false,
+    val progress: Int = 0,
 )
 
 sealed interface MediaConversionEvent {
@@ -50,7 +51,10 @@ class MediaConversionViewModel
             _uiState.value = MediaConversionUiState(isRunning = true)
             job =
                 viewModelScope.launch {
-                    val result = mediaConversionRepository.convert(entry, parentUri)
+                    val result =
+                        mediaConversionRepository.convert(entry, parentUri) { progress ->
+                            _uiState.value = MediaConversionUiState(isRunning = true, progress = progress)
+                        }
                     _uiState.value = MediaConversionUiState()
                     if (result.isFailure) _events.emit(MediaConversionEvent.Failed)
                 }

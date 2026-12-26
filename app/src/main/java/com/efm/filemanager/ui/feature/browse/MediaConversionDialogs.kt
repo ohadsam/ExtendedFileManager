@@ -13,7 +13,7 @@ import com.efm.filemanager.ui.components.MediaConversionProgressDialog
 internal fun MediaConversionProgressOverlay(mediaConversionViewModel: MediaConversionViewModel) {
     val state by mediaConversionViewModel.uiState.collectAsStateWithLifecycle()
     if (state.isRunning) {
-        MediaConversionProgressDialog(onCancel = mediaConversionViewModel::cancel)
+        MediaConversionProgressDialog(progress = state.progress, onCancel = mediaConversionViewModel::cancel)
     }
 }
 
