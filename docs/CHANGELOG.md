@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.32.1 (2026-12-26)
+
+- CI now fails a push if unit test line coverage drops below 3%
+  (this project's own real current level, confirmed from a CI run,
+  not guessed) instead of only generating a Jacoco report.
+
 ## v0.32.0 (2026-12-26)
 
 - Added a whole-app PIN/biometric lock, set up from Settings: when

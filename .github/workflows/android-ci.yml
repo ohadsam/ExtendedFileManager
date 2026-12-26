@@ -53,17 +53,13 @@ jobs:
       - name: Unit tests
         run: ./gradlew testDebugUnitTest
 
-      # Phase 20: coverage report only, not a pass/fail gate yet -- see app/build.gradle.kts'
-      # own testCoverage comment for why a threshold isn't enforced in this slice.
       - name: Unit test coverage report
         run: ./gradlew createDebugUnitTestCoverageReport
 
-      # EXPLORATORY, see app/build.gradle.kts' own comments on jacocoDiagnostics/
-      # jacocoTestCoverageVerification -- continue-on-error since this round is only
-      # meant to read real paths/coverage numbers from the log, not gate anything yet.
-      - name: Jacoco coverage diagnostics (exploratory)
-        continue-on-error: true
-        run: ./gradlew jacocoDiagnostics jacocoTestCoverageVerification --info
+      # See app/build.gradle.kts' own jacocoTestCoverageVerification comment for where this
+      # project's real current coverage number (and the ratchet below it) came from.
+      - name: Unit test coverage gate
+        run: ./gradlew jacocoTestCoverageVerification
 
       - name: Assemble debug APK
         run: ./gradlew assembleDebug

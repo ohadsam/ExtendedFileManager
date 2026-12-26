@@ -19,8 +19,8 @@ android {
         applicationId = "com.efm.filemanager"
         minSdk = 26
         targetSdk = 35
-        versionCode = 81
-        versionName = "0.32.0"
+        versionCode = 82
+        versionName = "0.32.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -58,10 +58,8 @@ android {
         }
     }
 
-    // Phase 20: report generation only, no enforced threshold yet -- there's no way to run
-    // Gradle in this sandbox to see real current coverage numbers first, and picking a
-    // threshold blind risks failing CI on every push until it's guessed right. A follow-up
-    // slice adds `testCoverage.minimumCoverage`/a verification task once real numbers exist.
+    // Report generation; the enforced threshold itself is the jacocoTestCoverageVerification
+    // task registered near the bottom of this file, confirmed against a real CI run.
     testCoverage {
         jacocoVersion = "0.8.12"
     }
@@ -160,37 +158,17 @@ detekt {
     source.setFrom(files("src/main/java", "src/test/java", "src/androidTest/java"))
 }
 
-// EXPLORATORY: there's no way to run the full Android Gradle build in this sandbox (dl.google.com
-// is network-blocked) to see real class-output paths or a real current coverage number before
-// picking a threshold. This task exists only to print what AGP's own createDebugUnitTestCoverageReport
-// run actually produced, read once from a CI log, so the real paths below can be confirmed or
-// corrected in a follow-up commit rather than guessed blind. Not wired into check/build; CI runs it
-// as its own explicit step. Remove once jacocoTestCoverageVerification below is confirmed working.
-tasks.register("jacocoDiagnostics") {
-    dependsOn("testDebugUnitTest")
-    doLast {
-        val buildDir = layout.buildDirectory.get().asFile
-        val execFiles = fileTree(buildDir) { include("**/*.exec", "**/*.ec") }
-        println("JACOCO_DIAGNOSTICS exec files: " + execFiles.files.map { it.relativeTo(buildDir).path })
-        listOf(
-            "intermediates/javac/debug/classes",
-            "intermediates/javac/debugUnitTest/classes",
-            "tmp/kotlin-classes/debug",
-            "tmp/kotlin-classes/debugUnitTest",
-            "kotlin/compileDebugKotlin/classes",
-            "kotlin/compileDebugUnitTestKotlin/classes",
-        ).forEach { rel ->
-            val dir = buildDir.resolve(rel)
-            val fileCount = if (dir.exists()) dir.walkTopDown().count { it.isFile } else 0
-            println("JACOCO_DIAGNOSTICS candidate $rel exists=${dir.exists()} fileCount=$fileCount")
-        }
-    }
-}
-
-// Same exploratory caveat as jacocoDiagnostics above: classDirectories/executionData are a
-// best guess pending confirmation from a real CI run (see docs/PLAN.md Phase 20), not yet wired
-// into check/build. minimum is deliberately set high (not a real target) so its own failure
-// message reports the actual observed coverage ratio, read once to pick a real threshold.
+// Phase 20's coverage gate: confirmed against a real CI run (not guessable locally -- the full
+// Android Gradle build needs dl.google.com, blocked in this sandbox) that AGP's
+// createDebugUnitTestCoverageReport writes class files to build/tmp/kotlin-classes/debug (this
+// project is pure Kotlin, so build/intermediates/javac/debug/classes never exists) and exec data
+// to build/outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec. That same run
+// measured this project's actual current line coverage at 0.04 (unit tests only cover isolated
+// pure-logic classes like PasswordHashing/DuplicateMatching -- Compose UI, ViewModels, and
+// Android-dependent repositories aren't exercised by testDebugUnitTest at all); 0.03 is a ratchet
+// just under that real number, meant to catch a real regression (e.g. deleted tests) without
+// being so tight it flakes on measurement noise. Raise it deliberately as real coverage improves,
+// the same "grown from real numbers, not guessed" approach this file's ProGuard rules follow.
 tasks.register<JacocoCoverageVerification>("jacocoTestCoverageVerification") {
     dependsOn("testDebugUnitTest")
     val buildDir = layout.buildDirectory.get().asFile
@@ -207,18 +185,15 @@ tasks.register<JacocoCoverageVerification>("jacocoTestCoverageVerification") {
             "**/dagger/hilt/**",
             "**/di/**",
         )
-    classDirectories.setFrom(
-        fileTree(buildDir.resolve("intermediates/javac/debug/classes")) { exclude(coverageExcludes) },
-        fileTree(buildDir.resolve("tmp/kotlin-classes/debug")) { exclude(coverageExcludes) },
-    )
+    classDirectories.setFrom(fileTree(buildDir.resolve("tmp/kotlin-classes/debug")) { exclude(coverageExcludes) })
     sourceDirectories.setFrom(files("src/main/java"))
-    executionData.setFrom(fileTree(buildDir) { include("**/*.exec", "**/*.ec") })
+    executionData.setFrom(buildDir.resolve("outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec"))
     violationRules {
         rule {
             limit {
                 counter = "LINE"
                 value = "COVEREDRATIO"
-                minimum = "0.99".toBigDecimal()
+                minimum = "0.03".toBigDecimal()
             }
         }
     }
