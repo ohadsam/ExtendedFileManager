@@ -305,7 +305,7 @@ private fun BreadcrumbBar(
     onCrumbClick: (Int) -> Unit,
 ) {
     if (breadcrumbs.isEmpty()) {
-        Text(stringResource(R.string.app_name))
+        Text(stringResource(R.string.app_name), maxLines = 1, overflow = TextOverflow.Ellipsis)
         return
     }
     LazyRow(verticalAlignment = Alignment.CenterVertically) {

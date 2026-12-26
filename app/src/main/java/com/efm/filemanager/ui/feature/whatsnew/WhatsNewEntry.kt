@@ -31,6 +31,11 @@ val whatsNewEntries =
             titleRes = R.string.whats_new_v72_title,
             bodyRes = R.string.whats_new_v72_body,
         ),
+        WhatsNewEntry(
+            versionCode = 74,
+            titleRes = R.string.whats_new_v74_title,
+            bodyRes = R.string.whats_new_v74_body,
+        ),
     )
 
 /**

@@ -24,6 +24,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -204,6 +207,32 @@ private fun RadioOptionRow(
     }
 }
 
+private data class SegmentedOption<T>(val value: T, val label: String)
+
+/** A compact alternative to a column of [RadioOptionRow]s for a short list of single-choice options. */
+@Composable
+private fun <T> SegmentedOptionRow(
+    options: List<SegmentedOption<T>>,
+    selected: T,
+    onSelect: (T) -> Unit,
+) {
+    SingleChoiceSegmentedButtonRow(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 4.dp),
+    ) {
+        options.forEachIndexed { index, option ->
+            SegmentedButton(
+                shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
+                selected = option.value == selected,
+                onClick = { onSelect(option.value) },
+                label = { Text(option.label) },
+            )
+        }
+    }
+}
+
 @Composable
 private fun AppearanceSection(
     uiState: SettingsUiState,
@@ -215,20 +244,15 @@ private fun AppearanceSection(
             title = stringResource(R.string.appearance_section),
             infoDescription = stringResource(R.string.appearance_info_body),
         )
-        RadioOptionRow(
-            label = stringResource(R.string.appearance_light),
-            selected = uiState.appearanceMode == AppearanceMode.LIGHT,
-            onClick = { onAppearanceModeChange(AppearanceMode.LIGHT) },
-        )
-        RadioOptionRow(
-            label = stringResource(R.string.appearance_dark),
-            selected = uiState.appearanceMode == AppearanceMode.DARK,
-            onClick = { onAppearanceModeChange(AppearanceMode.DARK) },
-        )
-        RadioOptionRow(
-            label = stringResource(R.string.appearance_system),
-            selected = uiState.appearanceMode == AppearanceMode.SYSTEM,
-            onClick = { onAppearanceModeChange(AppearanceMode.SYSTEM) },
+        SegmentedOptionRow(
+            options =
+                listOf(
+                    SegmentedOption(AppearanceMode.LIGHT, stringResource(R.string.appearance_light)),
+                    SegmentedOption(AppearanceMode.DARK, stringResource(R.string.appearance_dark)),
+                    SegmentedOption(AppearanceMode.SYSTEM, stringResource(R.string.appearance_system)),
+                ),
+            selected = uiState.appearanceMode,
+            onSelect = onAppearanceModeChange,
         )
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             Row(
@@ -255,20 +279,15 @@ private fun LanguageSection(
             title = stringResource(R.string.language_section),
             infoDescription = stringResource(R.string.language_info_body),
         )
-        RadioOptionRow(
-            label = stringResource(R.string.language_system),
-            selected = languageOption == LanguageOption.SYSTEM,
-            onClick = { onLanguageChange(LanguageOption.SYSTEM) },
-        )
-        RadioOptionRow(
-            label = stringResource(R.string.language_english),
-            selected = languageOption == LanguageOption.ENGLISH,
-            onClick = { onLanguageChange(LanguageOption.ENGLISH) },
-        )
-        RadioOptionRow(
-            label = stringResource(R.string.language_hebrew),
-            selected = languageOption == LanguageOption.HEBREW,
-            onClick = { onLanguageChange(LanguageOption.HEBREW) },
+        SegmentedOptionRow(
+            options =
+                listOf(
+                    SegmentedOption(LanguageOption.SYSTEM, stringResource(R.string.language_system)),
+                    SegmentedOption(LanguageOption.ENGLISH, stringResource(R.string.language_english)),
+                    SegmentedOption(LanguageOption.HEBREW, stringResource(R.string.language_hebrew)),
+                ),
+            selected = languageOption,
+            onSelect = onLanguageChange,
         )
     }
 }
@@ -280,13 +299,11 @@ private fun DisplaySection(
 ) {
     Column {
         SectionHeader(title = stringResource(R.string.display_section))
-        ViewMode.entries.forEach { mode ->
-            RadioOptionRow(
-                label = stringResource(mode.labelRes()),
-                selected = viewMode == mode,
-                onClick = { onViewModeChange(mode) },
-            )
-        }
+        SegmentedOptionRow(
+            options = ViewMode.entries.map { mode -> SegmentedOption(mode, stringResource(mode.labelRes())) },
+            selected = viewMode,
+            onSelect = onViewModeChange,
+        )
     }
 }
 
