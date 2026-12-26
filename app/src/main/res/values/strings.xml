@@ -5,11 +5,13 @@
     <string name="whats_new_title">What\'s new</string>
     <string name="whats_new_got_it">Got it</string>
     <string name="whats_new_v37_title">Logs &amp; Audit screens</string>
-    <string name="whats_new_v37_body">A new Logs screen keeps a searchable, filterable, exportable record of what the app does, and a new Audit screen tracks every file operation in a tamper-evident log -- so you always know what changed and when.</string>
+    <string name="whats_new_v37_body">A new Logs screen keeps a searchable, filterable, exportable record of what the app does, and a new Audit screen tracks every file operation in a tamper-evident log — so you always know what changed and when.</string>
     <string name="whats_new_v71_title">Check for updates &amp; share the app</string>
-    <string name="whats_new_v71_body">Settings\' new \"About\" section can check for a newer version on GitHub, download it, and verify its signature before installing -- the app\'s first and only network access, and only when you tap the button. You can also share the app via WhatsApp or email from the same section.</string>
+    <string name="whats_new_v71_body">Settings\' new \"About\" section can check for a newer version on GitHub, download it, and verify its signature before installing — the app\'s first and only network access, and only when you tap the button. You can also share the app via WhatsApp or email from the same section.</string>
     <string name="whats_new_v72_title">Home-screen widgets &amp; shortcuts</string>
     <string name="whats_new_v72_body">Long-press your home screen to add three new widgets: storage at a glance, quick actions for Favorites/Duplicates/Search, and recently-modified files. Long-press the app icon for the same three as shortcuts.</string>
+    <string name="whats_new_v74_title">Smaller visual fixes</string>
+    <string name="whats_new_v74_body">A few things look and work better now: the top bar no longer wraps onto two lines while browsing, Settings\' appearance, language and display choices are more compact, and a few messages no longer show a stray \"--\".</string>
 
     <string name="nav_drawer_open">Open navigation menu</string>
     <string name="nav_browse">Browse</string>
@@ -101,7 +103,7 @@
     <string name="permissions_section">Permissions</string>
     <string name="permissions_granted_count">%d folder(s) currently granted access</string>
     <string name="permissions_open_system_settings">Open system settings</string>
-    <string name="permissions_protected_paths_explanation">EFM refuses to create, rename, move, copy, delete, or extract into Android/data, Android/obb, or another app\'s private storage, even inside a folder you\'ve granted access to -- these are protected system locations, not just off-limits by convention.</string>
+    <string name="permissions_protected_paths_explanation">EFM refuses to create, rename, move, copy, delete, or extract into Android/data, Android/obb, or another app\'s private storage, even inside a folder you\'ve granted access to — these are protected system locations, not just off-limits by convention.</string>
 
     <string name="display_section">Display</string>
     <string name="view_mode_menu">View mode</string>
@@ -132,7 +134,7 @@
     <string name="audit_empty">No audit entries yet</string>
     <string name="audit_empty_filtered">No audit entries match this filter</string>
     <string name="audit_failed_label">Failed</string>
-    <string name="audit_tamper_warning">Warning: the audit log\'s hash chain is broken -- an entry may have been altered or deleted.</string>
+    <string name="audit_tamper_warning">Warning: the audit log\'s hash chain is broken — an entry may have been altered or deleted.</string>
     <string name="audit_filter_menu">Filter audit log</string>
     <string name="audit_filter_all">All</string>
     <string name="audit_filter_failed_only">Failed only</string>
@@ -282,11 +284,11 @@
     <string name="storage_advisor_reason_not_modified_recently">Not modified in a while</string>
     <string name="storage_advisor_reason_orphaned_app_folder">Leftover folder from an uninstalled app</string>
     <string name="storage_advisor_reason_empty_folder">Empty folder</string>
-    <string name="storage_advisor_reason_app_cache">Temporary data Extended File Manager keeps for its own use -- safe to clear</string>
+    <string name="storage_advisor_reason_app_cache">Temporary data Extended File Manager keeps for its own use — safe to clear</string>
     <string name="storage_advisor_app_cache_name">App cache</string>
     <string name="storage_advisor_reason_temp_file_pattern">Temporary file (%1$s)</string>
-    <string name="storage_advisor_reason_unrecognized_extension">Unusual file extension (%1$s) -- worth a look</string>
-    <string name="storage_advisor_reason_suspicious_double_extension">Suspicious double extension (%1$s) -- worth checking before opening</string>
+    <string name="storage_advisor_reason_unrecognized_extension">Unusual file extension (%1$s) — worth a look</string>
+    <string name="storage_advisor_reason_suspicious_double_extension">Suspicious double extension (%1$s) — worth checking before opening</string>
     <string name="storage_advisor_reason_duplicate_content">Same content as %1$s other file(s)</string>
     <string name="storage_advisor_dismiss">Dismiss</string>
     <string name="storage_advisor_stage_for_later">Stage for later</string>
@@ -304,7 +306,7 @@
 
     <string name="nav_vault">Vault</string>
     <string name="vault_setup_title">Set a vault password</string>
-    <string name="vault_setup_body">This password protects the vault -- there\'s no way to recover it if you forget it, only to clear and start over.</string>
+    <string name="vault_setup_body">This password protects the vault — there\'s no way to recover it if you forget it, only to clear and start over.</string>
     <string name="vault_password_label">Password</string>
     <string name="vault_confirm_password_label">Confirm password</string>
     <string name="vault_setup_button">Create vault</string>
@@ -368,7 +370,7 @@
     <string name="dashboard_favorites_empty">No favorites yet</string>
     <string name="dashboard_edit_start">Edit dashboard</string>
     <string name="dashboard_edit_done">Done editing</string>
-    <string name="dashboard_all_hidden">Every widget is hidden -- tap Edit to bring one back</string>
+    <string name="dashboard_all_hidden">Every widget is hidden — tap Edit to bring one back</string>
     <string name="dashboard_reclaimable_detail">%s reclaimable</string>
     <string name="dashboard_favorites_count">%d favorite(s)</string>
     <string name="dashboard_size_make_compact">Make compact</string>
@@ -393,7 +395,7 @@
     <string name="dashboard_import_layout_action">Import layout…</string>
     <string name="dashboard_export_layout_action">Export</string>
     <string name="about_section">About</string>
-    <string name="about_info_body">Checking for updates makes one network request to GitHub -- the only time this app ever accesses the internet.</string>
+    <string name="about_info_body">Checking for updates makes one network request to GitHub — the only time this app ever accesses the internet.</string>
     <string name="about_version">Version %s</string>
     <string name="update_check_action">Check for updates</string>
     <string name="update_checking">Checking for updates…</string>
@@ -412,7 +414,7 @@
     <string name="update_got_it_action">OK</string>
     <string name="update_error_no_apk">This release has no installable file attached.</string>
     <string name="update_error_download_failed">The download failed. Check your connection and try again.</string>
-    <string name="update_error_signature_mismatch">The downloaded file doesn\'t match this app\'s signature -- install was refused.</string>
+    <string name="update_error_signature_mismatch">The downloaded file doesn\'t match this app\'s signature — install was refused.</string>
     <string name="update_error_network">Couldn\'t check for updates. Check your connection and try again.</string>
     <string name="share_app_whatsapp_action">Share via WhatsApp</string>
     <string name="share_app_email_action">Share via email</string>

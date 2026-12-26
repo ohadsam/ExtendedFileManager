@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.26.0 (2026-12-26)
+
+- First visual/UX polish pass, based on real screenshots from the new
+  emulator test rather than guesswork: Browse's top app bar no longer
+  wraps "Extended File Manager" onto two lines (its title `Text` was
+  missing the `maxLines`/`overflow` constraint every other title in the
+  app already has); Settings' Appearance, Language, and Display choices
+  are now compact segmented-button rows instead of a tall column of
+  radio buttons, cutting that screen's scroll length substantially;
+  every user-visible string that used a literal "--" as a dash (it
+  rendered as a literal double hyphen on screen, e.g. on the Vault
+  setup screen) now uses a real em dash instead, in both English and
+  Hebrew.
+
 ## v0.25.1 (2026-12-25)
 
 - **Critical fix: the app crashed on launch on every real device/emulator.**

@@ -5,11 +5,13 @@
     <string name="whats_new_title">מה חדש</string>
     <string name="whats_new_got_it">הבנתי</string>
     <string name="whats_new_v37_title">מסכי יומנים וביקורת</string>
-    <string name="whats_new_v37_body">מסך יומנים חדש שומר רשומה ניתנת לחיפוש, סינון וייצוא של פעולות האפליקציה, ומסך ביקורת חדש עוקב אחרי כל פעולת קובץ ביומן עמיד לשיבוש -- כדי שתמיד תדעו מה השתנה ומתי.</string>
+    <string name="whats_new_v37_body">מסך יומנים חדש שומר רשומה ניתנת לחיפוש, סינון וייצוא של פעולות האפליקציה, ומסך ביקורת חדש עוקב אחרי כל פעולת קובץ ביומן עמיד לשיבוש — כדי שתמיד תדעו מה השתנה ומתי.</string>
     <string name="whats_new_v71_title">בדיקת עדכונים ושיתוף האפליקציה</string>
-    <string name="whats_new_v71_body">הקטע החדש \"אודות\" בהגדרות יכול לבדוק גרסה חדשה ב-GitHub, להוריד אותה ולאמת את החתימה שלה לפני ההתקנה -- הפעם הראשונה והיחידה שהאפליקציה פונה לאינטרנט, ורק כשאתם לוחצים על הכפתור. אפשר גם לשתף את האפליקציה בוואטסאפ או במייל מאותו קטע.</string>
+    <string name="whats_new_v71_body">הקטע החדש \"אודות\" בהגדרות יכול לבדוק גרסה חדשה ב-GitHub, להוריד אותה ולאמת את החתימה שלה לפני ההתקנה — הפעם הראשונה והיחידה שהאפליקציה פונה לאינטרנט, ורק כשאתם לוחצים על הכפתור. אפשר גם לשתף את האפליקציה בוואטסאפ או במייל מאותו קטע.</string>
     <string name="whats_new_v72_title">ווידג\'טים וקיצורי דרך למסך הבית</string>
     <string name="whats_new_v72_body">לחיצה ארוכה על מסך הבית מוסיפה שלושה ווידג\'טים חדשים: שטח אחסון במבט אחד, פעולות מהירות למועדפים/כפילויות/חיפוש, וקבצים שעודכנו לאחרונה. לחיצה ארוכה על סמל האפליקציה נותנת את אותם שלושה כקיצורי דרך.</string>
+    <string name="whats_new_v74_title">תיקוני נראות קטנים</string>
+    <string name="whats_new_v74_body">כמה דברים נראים ועובדים טוב יותר: סרגל העליון כבר לא נשבר לשתי שורות במהלך עיון בקבצים, בחירות הנראות, השפה והתצוגה בהגדרות קומפקטיות יותר, וכמה הודעות כבר לא מציגות \"--\" מיותר.</string>
 
     <string name="nav_drawer_open">פתח תפריט ניווט</string>
     <string name="nav_browse">עיון בקבצים</string>
@@ -101,7 +103,7 @@
     <string name="permissions_section">הרשאות</string>
     <string name="permissions_granted_count">גישה ניתנה כרגע ל-%d תיקיות</string>
     <string name="permissions_open_system_settings">פתח הגדרות מערכת</string>
-    <string name="permissions_protected_paths_explanation">EFM מסרבת ליצור, לשנות שם, להעביר, להעתיק, למחוק או לחלץ אל תוך Android/data,‏ Android/obb, או אחסון פרטי של אפליקציה אחרת -- גם בתוך תיקייה שניתנה לה גישה אליה -- אלו מיקומי מערכת מוגנים, לא רק לא מומלצים.</string>
+    <string name="permissions_protected_paths_explanation">EFM מסרבת ליצור, לשנות שם, להעביר, להעתיק, למחוק או לחלץ אל תוך Android/data,‏ Android/obb, או אחסון פרטי של אפליקציה אחרת — גם בתוך תיקייה שניתנה לה גישה אליה — אלו מיקומי מערכת מוגנים, לא רק לא מומלצים.</string>
 
     <string name="display_section">תצוגה</string>
     <string name="view_mode_menu">מצב תצוגה</string>
@@ -132,7 +134,7 @@
     <string name="audit_empty">אין עדיין רשומות ביקורת</string>
     <string name="audit_empty_filtered">אין רשומות ביקורת התואמות לסינון זה</string>
     <string name="audit_failed_label">נכשל</string>
-    <string name="audit_tamper_warning">אזהרה: שרשרת הגיבוב של יומן הביקורת שבורה -- ייתכן שרשומה שונתה או נמחקה.</string>
+    <string name="audit_tamper_warning">אזהרה: שרשרת הגיבוב של יומן הביקורת שבורה — ייתכן שרשומה שונתה או נמחקה.</string>
     <string name="audit_filter_menu">סינון יומן ביקורת</string>
     <string name="audit_filter_all">הכול</string>
     <string name="audit_filter_failed_only">כשלונות בלבד</string>
@@ -282,11 +284,11 @@
     <string name="storage_advisor_reason_not_modified_recently">לא השתנה זמן מה</string>
     <string name="storage_advisor_reason_orphaned_app_folder">תיקייה שנותרה מאפליקציה שהוסרה</string>
     <string name="storage_advisor_reason_empty_folder">תיקייה ריקה</string>
-    <string name="storage_advisor_reason_app_cache">נתונים זמניים ש-Extended File Manager שומר לשימושה -- בטוח לנקות</string>
+    <string name="storage_advisor_reason_app_cache">נתונים זמניים ש-Extended File Manager שומר לשימושה — בטוח לנקות</string>
     <string name="storage_advisor_app_cache_name">מטמון האפליקציה</string>
     <string name="storage_advisor_reason_temp_file_pattern">קובץ זמני (%1$s)</string>
-    <string name="storage_advisor_reason_unrecognized_extension">סיומת קובץ לא שגרתית (%1$s) -- שווה לבדוק</string>
-    <string name="storage_advisor_reason_suspicious_double_extension">סיומת כפולה חשודה (%1$s) -- שווה לבדוק לפני פתיחה</string>
+    <string name="storage_advisor_reason_unrecognized_extension">סיומת קובץ לא שגרתית (%1$s) — שווה לבדוק</string>
+    <string name="storage_advisor_reason_suspicious_double_extension">סיומת כפולה חשודה (%1$s) — שווה לבדוק לפני פתיחה</string>
     <string name="storage_advisor_reason_duplicate_content">זהה בתוכנו ל-%1$s קבצים נוספים</string>
     <string name="storage_advisor_dismiss">התעלם</string>
     <string name="storage_advisor_stage_for_later">סמן להחלטה מאוחר יותר</string>
@@ -304,7 +306,7 @@
 
     <string name="nav_vault">כספת</string>
     <string name="vault_setup_title">הגדר סיסמת כספת</string>
-    <string name="vault_setup_body">סיסמה זו מגנה על הכספת -- אין דרך לשחזר אותה אם תשכח אותה, רק לאפס ולהתחיל מחדש.</string>
+    <string name="vault_setup_body">סיסמה זו מגנה על הכספת — אין דרך לשחזר אותה אם תשכח אותה, רק לאפס ולהתחיל מחדש.</string>
     <string name="vault_password_label">סיסמה</string>
     <string name="vault_confirm_password_label">אימות סיסמה</string>
     <string name="vault_setup_button">צור כספת</string>
@@ -368,7 +370,7 @@
     <string name="dashboard_favorites_empty">אין עדיין מועדפים</string>
     <string name="dashboard_edit_start">ערוך לוח בקרה</string>
     <string name="dashboard_edit_done">סיום עריכה</string>
-    <string name="dashboard_all_hidden">כל הרכיבים מוסתרים -- הקש על עריכה כדי להחזיר אחד</string>
+    <string name="dashboard_all_hidden">כל הרכיבים מוסתרים — הקש על עריכה כדי להחזיר אחד</string>
     <string name="dashboard_reclaimable_detail">%s ניתנים לפינוי</string>
     <string name="dashboard_favorites_count">%d מועדפים</string>
     <string name="dashboard_size_make_compact">הפוך לקומפקטי</string>
@@ -393,7 +395,7 @@
     <string name="dashboard_import_layout_action">ייבוא פריסה…</string>
     <string name="dashboard_export_layout_action">ייצוא</string>
     <string name="about_section">אודות</string>
-    <string name="about_info_body">בדיקת עדכונים מבצעת בקשת רשת אחת ל-GitHub -- הפעם היחידה שהאפליקציה פונה לאינטרנט.</string>
+    <string name="about_info_body">בדיקת עדכונים מבצעת בקשת רשת אחת ל-GitHub — הפעם היחידה שהאפליקציה פונה לאינטרנט.</string>
     <string name="about_version">גרסה %s</string>
     <string name="update_check_action">בדוק עדכונים</string>
     <string name="update_checking">בודק עדכונים…</string>
@@ -412,7 +414,7 @@
     <string name="update_got_it_action">אישור</string>
     <string name="update_error_no_apk">לגרסה זו אין קובץ התקנה מצורף.</string>
     <string name="update_error_download_failed">ההורדה נכשלה. בדוק את החיבור שלך ונסה שוב.</string>
-    <string name="update_error_signature_mismatch">הקובץ שהורד אינו תואם לחתימת האפליקציה -- ההתקנה נדחתה.</string>
+    <string name="update_error_signature_mismatch">הקובץ שהורד אינו תואם לחתימת האפליקציה — ההתקנה נדחתה.</string>
     <string name="update_error_network">לא ניתן לבדוק עדכונים. בדוק את החיבור שלך ונסה שוב.</string>
     <string name="share_app_whatsapp_action">שתף בוואטסאפ</string>
     <string name="share_app_email_action">שתף במייל</string>
