@@ -1,3 +1,5 @@
+import org.gradle.testing.jacoco.tasks.JacocoCoverageVerification
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -6,6 +8,7 @@ plugins {
     alias(libs.plugins.hilt.android)
     alias(libs.plugins.ktlint)
     alias(libs.plugins.detekt)
+    id("jacoco")
 }
 
 android {
@@ -16,8 +19,8 @@ android {
         applicationId = "com.efm.filemanager"
         minSdk = 26
         targetSdk = 35
-        versionCode = 81
-        versionName = "0.32.0"
+        versionCode = 82
+        versionName = "0.32.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -55,10 +58,8 @@ android {
         }
     }
 
-    // Phase 20: report generation only, no enforced threshold yet -- there's no way to run
-    // Gradle in this sandbox to see real current coverage numbers first, and picking a
-    // threshold blind risks failing CI on every push until it's guessed right. A follow-up
-    // slice adds `testCoverage.minimumCoverage`/a verification task once real numbers exist.
+    // Report generation; the enforced threshold itself is the jacocoTestCoverageVerification
+    // task registered near the bottom of this file, confirmed against a real CI run.
     testCoverage {
         jacocoVersion = "0.8.12"
     }
@@ -155,4 +156,45 @@ detekt {
     buildUponDefaultConfig = true
     config.setFrom(files("$rootDir/config/detekt/detekt.yml"))
     source.setFrom(files("src/main/java", "src/test/java", "src/androidTest/java"))
+}
+
+// Phase 20's coverage gate: confirmed against a real CI run (not guessable locally -- the full
+// Android Gradle build needs dl.google.com, blocked in this sandbox) that AGP's
+// createDebugUnitTestCoverageReport writes class files to build/tmp/kotlin-classes/debug (this
+// project is pure Kotlin, so build/intermediates/javac/debug/classes never exists) and exec data
+// to build/outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec. That same run
+// measured this project's actual current line coverage at 0.04 (unit tests only cover isolated
+// pure-logic classes like PasswordHashing/DuplicateMatching -- Compose UI, ViewModels, and
+// Android-dependent repositories aren't exercised by testDebugUnitTest at all); 0.03 is a ratchet
+// just under that real number, meant to catch a real regression (e.g. deleted tests) without
+// being so tight it flakes on measurement noise. Raise it deliberately as real coverage improves,
+// the same "grown from real numbers, not guessed" approach this file's ProGuard rules follow.
+tasks.register<JacocoCoverageVerification>("jacocoTestCoverageVerification") {
+    dependsOn("testDebugUnitTest")
+    val buildDir = layout.buildDirectory.get().asFile
+    val coverageExcludes =
+        listOf(
+            "**/R.class",
+            "**/R$*.class",
+            "**/BuildConfig.*",
+            "**/Manifest*.*",
+            "**/*_Factory.*",
+            "**/*_MembersInjector.*",
+            "**/Hilt_*.*",
+            "**/*_HiltModules*.*",
+            "**/dagger/hilt/**",
+            "**/di/**",
+        )
+    classDirectories.setFrom(fileTree(buildDir.resolve("tmp/kotlin-classes/debug")) { exclude(coverageExcludes) })
+    sourceDirectories.setFrom(files("src/main/java"))
+    executionData.setFrom(buildDir.resolve("outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec"))
+    violationRules {
+        rule {
+            limit {
+                counter = "LINE"
+                value = "COVEREDRATIO"
+                minimum = "0.03".toBigDecimal()
+            }
+        }
+    }
 }
