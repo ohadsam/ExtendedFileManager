@@ -58,6 +58,13 @@ jobs:
       - name: Unit test coverage report
         run: ./gradlew createDebugUnitTestCoverageReport
 
+      # EXPLORATORY, see app/build.gradle.kts' own comments on jacocoDiagnostics/
+      # jacocoTestCoverageVerification -- continue-on-error since this round is only
+      # meant to read real paths/coverage numbers from the log, not gate anything yet.
+      - name: Jacoco coverage diagnostics (exploratory)
+        continue-on-error: true
+        run: ./gradlew jacocoDiagnostics jacocoTestCoverageVerification --info
+
       - name: Assemble debug APK
         run: ./gradlew assembleDebug
 

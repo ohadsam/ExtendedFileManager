@@ -1,3 +1,5 @@
+import org.gradle.testing.jacoco.tasks.JacocoCoverageVerification
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -6,6 +8,7 @@ plugins {
     alias(libs.plugins.hilt.android)
     alias(libs.plugins.ktlint)
     alias(libs.plugins.detekt)
+    id("jacoco")
 }
 
 android {
@@ -155,4 +158,68 @@ detekt {
     buildUponDefaultConfig = true
     config.setFrom(files("$rootDir/config/detekt/detekt.yml"))
     source.setFrom(files("src/main/java", "src/test/java", "src/androidTest/java"))
+}
+
+// EXPLORATORY: there's no way to run the full Android Gradle build in this sandbox (dl.google.com
+// is network-blocked) to see real class-output paths or a real current coverage number before
+// picking a threshold. This task exists only to print what AGP's own createDebugUnitTestCoverageReport
+// run actually produced, read once from a CI log, so the real paths below can be confirmed or
+// corrected in a follow-up commit rather than guessed blind. Not wired into check/build; CI runs it
+// as its own explicit step. Remove once jacocoTestCoverageVerification below is confirmed working.
+tasks.register("jacocoDiagnostics") {
+    dependsOn("testDebugUnitTest")
+    doLast {
+        val buildDir = layout.buildDirectory.get().asFile
+        val execFiles = fileTree(buildDir) { include("**/*.exec", "**/*.ec") }
+        println("JACOCO_DIAGNOSTICS exec files: " + execFiles.files.map { it.relativeTo(buildDir).path })
+        listOf(
+            "intermediates/javac/debug/classes",
+            "intermediates/javac/debugUnitTest/classes",
+            "tmp/kotlin-classes/debug",
+            "tmp/kotlin-classes/debugUnitTest",
+            "kotlin/compileDebugKotlin/classes",
+            "kotlin/compileDebugUnitTestKotlin/classes",
+        ).forEach { rel ->
+            val dir = buildDir.resolve(rel)
+            val fileCount = if (dir.exists()) dir.walkTopDown().count { it.isFile } else 0
+            println("JACOCO_DIAGNOSTICS candidate $rel exists=${dir.exists()} fileCount=$fileCount")
+        }
+    }
+}
+
+// Same exploratory caveat as jacocoDiagnostics above: classDirectories/executionData are a
+// best guess pending confirmation from a real CI run (see docs/PLAN.md Phase 20), not yet wired
+// into check/build. minimum is deliberately set high (not a real target) so its own failure
+// message reports the actual observed coverage ratio, read once to pick a real threshold.
+tasks.register<JacocoCoverageVerification>("jacocoTestCoverageVerification") {
+    dependsOn("testDebugUnitTest")
+    val buildDir = layout.buildDirectory.get().asFile
+    val coverageExcludes =
+        listOf(
+            "**/R.class",
+            "**/R$*.class",
+            "**/BuildConfig.*",
+            "**/Manifest*.*",
+            "**/*_Factory.*",
+            "**/*_MembersInjector.*",
+            "**/Hilt_*.*",
+            "**/*_HiltModules*.*",
+            "**/dagger/hilt/**",
+            "**/di/**",
+        )
+    classDirectories.setFrom(
+        fileTree(buildDir.resolve("intermediates/javac/debug/classes")) { exclude(coverageExcludes) },
+        fileTree(buildDir.resolve("tmp/kotlin-classes/debug")) { exclude(coverageExcludes) },
+    )
+    sourceDirectories.setFrom(files("src/main/java"))
+    executionData.setFrom(fileTree(buildDir) { include("**/*.exec", "**/*.ec") })
+    violationRules {
+        rule {
+            limit {
+                counter = "LINE"
+                value = "COVEREDRATIO"
+                minimum = "0.99".toBigDecimal()
+            }
+        }
+    }
 }
