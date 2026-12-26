@@ -2,7 +2,6 @@ package com.efm.filemanager.ui.feature.advisor
 
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,6 +11,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -31,10 +31,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -43,6 +41,7 @@ import com.efm.filemanager.data.advisor.AdvisorScanProgress
 import com.efm.filemanager.domain.model.StorageRecommendation
 import com.efm.filemanager.domain.model.StorageRecommendationCategory
 import com.efm.filemanager.ui.components.ConfirmDangerousActionDialog
+import com.efm.filemanager.ui.components.EmptyState
 
 /** [StorageAdvisorScreen]'s own transient UI state -- kept off its composable's stack to keep the function short. */
 private class AdvisorScreenState {
@@ -316,11 +315,5 @@ private fun AdvisorScanProgressBar(progress: AdvisorScanProgress?) {
 
 @Composable
 private fun AdvisorEmptyState() {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text(
-            text = stringResource(R.string.storage_advisor_empty),
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(24.dp),
-        )
-    }
+    EmptyState(icon = Icons.Filled.Insights, title = stringResource(R.string.storage_advisor_empty))
 }

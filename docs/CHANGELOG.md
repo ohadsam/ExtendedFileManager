@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.27.0 (2026-12-26)
+
+- Visual polish round 2: every screen's "nothing here yet" message is
+  now a consistent icon + title (Favorites, Duplicates, Insights,
+  Logs, Audit, and Browse's own empty-folder/no-matches states all
+  share a new `EmptyState` component). This also fixed a real bug on
+  Favorites and Logs, where the empty message was pinned near the
+  top-left of the screen instead of centered, because the `Box`
+  around it was never told to fill the available space -- its
+  `contentAlignment = Center` had nothing to center within.
+
 ## v0.26.0 (2026-12-26)
 
 - First visual/UX polish pass, based on real screenshots from the new
