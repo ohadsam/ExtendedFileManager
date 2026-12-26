@@ -25,6 +25,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
+import kotlin.coroutines.coroutineContext
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
@@ -123,7 +124,7 @@ class MediaConversionRepository
             onProgress: (Int) -> Unit,
         ) {
             val progressHolder = ProgressHolder()
-            while (isActive) {
+            while (coroutineContext.isActive) {
                 if (transformer.getProgress(progressHolder) == Transformer.PROGRESS_STATE_AVAILABLE) {
                     onProgress(progressHolder.progress)
                 }
