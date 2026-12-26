@@ -3,6 +3,7 @@ package com.efm.filemanager.ui.feature.browse
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.media3.common.util.UnstableApi
 import com.efm.filemanager.data.media.MediaConversionRepository
 import com.efm.filemanager.domain.model.FileEntry
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -22,6 +23,9 @@ sealed interface MediaConversionEvent {
     data object Failed : MediaConversionEvent
 }
 
+// @OptIn, not @UnstableApi: this consumes MediaConversionRepository's own opt-in requirement
+// locally, rather than making MediaConversionViewModel itself unstable to ITS callers too.
+@OptIn(markerClass = [UnstableApi::class])
 @HiltViewModel
 class MediaConversionViewModel
     @Inject
