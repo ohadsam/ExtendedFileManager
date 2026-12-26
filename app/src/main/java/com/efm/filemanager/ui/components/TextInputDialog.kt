@@ -1,5 +1,6 @@
 package com.efm.filemanager.ui.components
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -14,13 +15,15 @@ import com.efm.filemanager.R
 
 /**
  * A single-text-field dialog shared by every screen that just needs a name (rename,
- * create folder/file, ...) instead of each one building its own.
+ * create folder/file, ...) instead of each one building its own. [extraContent], when given, is
+ * shown below the text field -- e.g. an archive format picker.
  */
 @Composable
 fun TextInputDialog(
     title: String,
     confirmLabel: String,
     initialValue: String = "",
+    extraContent: (@Composable () -> Unit)? = null,
     onConfirm: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -30,7 +33,10 @@ fun TextInputDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
-            OutlinedTextField(value = value, onValueChange = { value = it }, singleLine = true)
+            Column {
+                OutlinedTextField(value = value, onValueChange = { value = it }, singleLine = true)
+                extraContent?.invoke()
+            }
         },
         confirmButton = {
             TextButton(onClick = { onConfirm(value) }, enabled = value.isNotBlank()) {

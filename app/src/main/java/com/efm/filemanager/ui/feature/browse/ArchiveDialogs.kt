@@ -3,15 +3,21 @@ package com.efm.filemanager.ui.feature.browse
 import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.efm.filemanager.R
+import com.efm.filemanager.data.archive.ArchiveFormat
 import com.efm.filemanager.domain.model.FileEntry
 import com.efm.filemanager.ui.components.ArchiveProgressDialog
 import com.efm.filemanager.ui.components.ConflictPolicyDialog
+import com.efm.filemanager.ui.components.SegmentedOption
+import com.efm.filemanager.ui.components.SegmentedOptionRow
 import com.efm.filemanager.ui.components.TextInputDialog
 
-private const val DEFAULT_ARCHIVE_NAME = "Archive.zip"
+private const val DEFAULT_ARCHIVE_BASE_NAME = "Archive"
 
 @Composable
 internal fun CompressDialog(
@@ -20,12 +26,20 @@ internal fun CompressDialog(
     selectedEntries: List<FileEntry>,
     parentUri: Uri,
 ) {
+    var format by remember { mutableStateOf(ArchiveFormat.ZIP) }
     TextInputDialog(
         title = stringResource(R.string.compress_title),
         confirmLabel = stringResource(R.string.compress_confirm),
-        initialValue = DEFAULT_ARCHIVE_NAME,
+        initialValue = DEFAULT_ARCHIVE_BASE_NAME,
+        extraContent = {
+            SegmentedOptionRow(
+                options = ArchiveFormat.compressible.map { option -> SegmentedOption(option, option.extension.uppercase()) },
+                selected = format,
+                onSelect = { format = it },
+            )
+        },
         onConfirm = { name ->
-            archiveViewModel.compress(selectedEntries, parentUri, ensureZipExtension(name))
+            archiveViewModel.compress(selectedEntries, parentUri, ensureExtension(name, format), format)
             onDismiss()
         },
         onDismiss = onDismiss,
@@ -112,9 +126,15 @@ internal fun buildSelectionBarState(
 ): SelectionBarState =
     SelectionBarState(
         selectedCount = selectedUris.size,
-        canExtract = selectedEntries.singleOrNull()?.name?.endsWith(".zip", ignoreCase = true) == true,
+        canExtract = selectedEntries.singleOrNull()?.name?.let { ArchiveFormat.fromFileName(it) != null } == true,
         actions = selectionActions,
         archiveActions = archiveActions,
     )
 
-internal fun ensureZipExtension(name: String): String = if (name.endsWith(".zip", ignoreCase = true)) name else "$name.zip"
+internal fun ensureExtension(
+    name: String,
+    format: ArchiveFormat,
+): String {
+    val withoutKnownExtension = ArchiveFormat.fromFileName(name)?.let { name.substringBeforeLast('.') } ?: name
+    return "$withoutKnownExtension.${format.extension}"
+}

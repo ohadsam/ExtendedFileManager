@@ -13,6 +13,9 @@ work = "2.12.0"
 navigationCompose = "2.8.4"
 coilCompose = "2.7.0"
 media3 = "1.10.1"
+commonsCompress = "1.28.0"
+xz = "1.13"
+junrar = "8.1.2"
 timber = "5.0.1"
 securityCrypto = "1.1.0"
 biometric = "1.1.0"
@@ -58,6 +61,9 @@ androidx-work-runtime-ktx = { group = "androidx.work", name = "work-runtime-ktx"
 coil-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coilCompose" }
 media3-exoplayer = { group = "androidx.media3", name = "media3-exoplayer", version.ref = "media3" }
 media3-ui = { group = "androidx.media3", name = "media3-ui", version.ref = "media3" }
+commons-compress = { group = "org.apache.commons", name = "commons-compress", version.ref = "commonsCompress" }
+xz = { group = "org.tukaani", name = "xz", version.ref = "xz" }
+junrar = { group = "com.github.junrar", name = "junrar", version.ref = "junrar" }
 timber = { group = "com.jakewharton.timber", name = "timber", version.ref = "timber" }
 androidx-security-crypto = { group = "androidx.security", name = "security-crypto", version.ref = "securityCrypto" }
 androidx-biometric = { group = "androidx.biometric", name = "biometric", version.ref = "biometric" }
