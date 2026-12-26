@@ -1,4 +1,4 @@
-package com.efm.filemanager.data.vault
+package com.efm.filemanager.data.security
 
 import java.security.SecureRandom
 import java.security.spec.KeySpec
@@ -14,10 +14,12 @@ internal fun generateSalt(): ByteArray = ByteArray(SALT_LENGTH_BYTES).also { Sec
 
 /**
  * PBKDF2-WithHmacSHA256 over [password] and [salt] -- deliberately slow (120k iterations) so a
- * stolen hash is expensive to brute-force. This is only ever the vault's app-level password
- * verifier, never the file-encryption key itself -- see [VaultFileCrypto], which is Keystore-
- * backed and doesn't derive from this password at all, so a forgotten password never makes
- * already-vaulted files unrecoverable by design (only re-settable by clearing the vault).
+ * stolen hash is expensive to brute-force. Shared by every app-level password gate (the Vault's
+ * own -- see [com.efm.filemanager.data.vault.VaultAuthRepository] -- and the whole-app lock --
+ * see [AppLockRepository]), never the actual file-encryption key for either: the Vault's own
+ * file crypto is Keystore-backed and doesn't derive from this password at all, so a forgotten
+ * password never makes already-vaulted files unrecoverable by design (only re-settable by
+ * clearing the vault).
  */
 internal fun hashPassword(
     password: CharArray,

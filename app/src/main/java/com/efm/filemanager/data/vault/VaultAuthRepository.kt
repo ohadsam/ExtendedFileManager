@@ -4,6 +4,9 @@ import android.content.Context
 import android.util.Base64
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
+import com.efm.filemanager.data.security.constantTimeEquals
+import com.efm.filemanager.data.security.generateSalt
+import com.efm.filemanager.data.security.hashPassword
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

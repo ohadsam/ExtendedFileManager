@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.32.0 (2026-12-26)
+
+- Added a whole-app PIN/biometric lock, set up from Settings: when
+  enabled, the app shows a password (or, once a password exists,
+  biometric) gate on cold start and again every time it's brought
+  back from the background, before any of its own screens render.
+
 ## v0.31.0 (2026-12-26)
 
 - Added "Extract audio": a single selected video file's selection menu
