@@ -31,7 +31,9 @@ data class FavoritesUiState(
 )
 
 sealed interface FavoritesEvent {
-    data class AddToVaultBlockedByLock(val entry: FileEntry) : FavoritesEvent
+    data class AddToVaultBlockedByLock(
+        val entry: FileEntry,
+    ) : FavoritesEvent
 
     data object OperationFailed : FavoritesEvent
 }
@@ -52,8 +54,7 @@ class FavoritesViewModel
             combine(favoriteRepository.collections, favoriteRepository.favoritesByFileUri) { collections, _ -> collections }
                 .map { collections ->
                     FavoritesUiState(collections = collections, entries = fileMetadataRepository.resolveFavoriteEntries())
-                }
-                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), FavoritesUiState())
+                }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), FavoritesUiState())
 
         fun createCollection(
             name: String,

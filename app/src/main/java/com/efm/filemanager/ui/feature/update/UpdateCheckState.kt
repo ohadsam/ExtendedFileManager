@@ -20,7 +20,9 @@ sealed interface UpdateCheckState {
 
     data object ReadyToInstall : UpdateCheckState
 
-    data class Failed(val reason: UpdateFailureReason) : UpdateCheckState
+    data class Failed(
+        val reason: UpdateFailureReason,
+    ) : UpdateCheckState
 }
 
 /** Localized at the Composable layer -- a real exception detail, when there is one, goes to Timber, never into the dialog itself. */

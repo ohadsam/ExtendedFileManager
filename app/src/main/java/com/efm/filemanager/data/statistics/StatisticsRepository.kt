@@ -238,8 +238,7 @@ internal fun List<StorageSnapshotEntity>.toCategoryTrends(): Map<FileCategory, L
         .mapNotNull { (categoryName, rows) ->
             val category = runCatching { FileCategory.valueOf(categoryName) }.getOrNull() ?: return@mapNotNull null
             category to rows.map { it.bytes }
-        }
-        .toMap()
+        }.toMap()
 
 /**
  * A cache-hit [StatsCacheLargestFileEntity] only ever feeds the largest-files widget's own

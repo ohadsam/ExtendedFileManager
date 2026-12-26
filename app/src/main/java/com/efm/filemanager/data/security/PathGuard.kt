@@ -9,7 +9,12 @@ import android.provider.DocumentsContract
  * API -- see [PathGuard] for the URI-decoding glue around this.
  */
 internal fun isProtectedDocumentPath(documentPath: String): Boolean {
-    val segments = documentPath.substringAfter(':').lowercase().split('/').filter { it.isNotEmpty() }
+    val segments =
+        documentPath
+            .substringAfter(':')
+            .lowercase()
+            .split('/')
+            .filter { it.isNotEmpty() }
     return segments.size >= 2 && segments[0] == "android" && (segments[1] == "data" || segments[1] == "obb")
 }
 

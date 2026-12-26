@@ -64,14 +64,22 @@ data class PickerUiState(
 )
 
 sealed interface BrowseEvent {
-    data class UndoDelete(val trashedFileIds: List<Long>) : BrowseEvent
+    data class UndoDelete(
+        val trashedFileIds: List<Long>,
+    ) : BrowseEvent
 
-    data class DeleteBlockedByLock(val lockedEntries: List<FileEntry>) : BrowseEvent
+    data class DeleteBlockedByLock(
+        val lockedEntries: List<FileEntry>,
+    ) : BrowseEvent
 
-    data class AddToVaultBlockedByLock(val lockedEntries: List<FileEntry>) : BrowseEvent
+    data class AddToVaultBlockedByLock(
+        val lockedEntries: List<FileEntry>,
+    ) : BrowseEvent
 
     /** [cause] is the first non-lock failure's exception, when one is available, so the UI can show a specific message. */
-    data class OperationFailed(val cause: Throwable? = null) : BrowseEvent
+    data class OperationFailed(
+        val cause: Throwable? = null,
+    ) : BrowseEvent
 }
 
 @HiltViewModel
@@ -256,7 +264,10 @@ class BrowseViewModel
         private fun firstOtherFailureCause(results: Collection<Result<*>>): Throwable? =
             results.firstOrNull { it.isFailure && it.exceptionOrNull() !is LockedFileException }?.exceptionOrNull()
 
-        private fun currentParentUri(): Uri? = _uiState.value.breadcrumbs.lastOrNull()?.uri
+        private fun currentParentUri(): Uri? =
+            _uiState.value.breadcrumbs
+                .lastOrNull()
+                ?.uri
 
         private fun navigateTo(entry: BreadcrumbEntry) {
             _uiState.update { it.copy(breadcrumbs = it.breadcrumbs + entry) }

@@ -15,7 +15,9 @@ data class DashboardTemplateWidget(
  * exactly once (checked in `DashboardTemplateTest`) -- applying one is a full rewrite, not a
  * partial one that could leave some widget's old state stale.
  */
-enum class DashboardTemplate(val widgets: List<DashboardTemplateWidget>) {
+enum class DashboardTemplate(
+    val widgets: List<DashboardTemplateWidget>,
+) {
     CLEANUP_FOCUS(
         listOf(
             DashboardTemplateWidget(DashboardWidgetType.LOW_STORAGE, isEnabled = true, size = DashboardWidgetSize.DETAILED),

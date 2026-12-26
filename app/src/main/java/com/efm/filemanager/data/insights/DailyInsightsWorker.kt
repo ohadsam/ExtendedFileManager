@@ -92,7 +92,10 @@ class DailyInsightsWorker
             val lastScannedVersion = preferencesRepository.lastDuplicateScanChangeVersion.first()
             if (lastScannedVersion == currentVersion) {
                 Timber.i("DailyInsightsWorker: file index unchanged, reusing cached duplicate count")
-                return repositories.duplicateScanRepository.observeGroups().first().sumOf { it.files.size }
+                return repositories.duplicateScanRepository
+                    .observeGroups()
+                    .first()
+                    .sumOf { it.files.size }
             }
             Timber.i("DailyInsightsWorker: file index changed, re-running duplicate scan")
             val count = repositories.duplicateScanRepository.scan {}

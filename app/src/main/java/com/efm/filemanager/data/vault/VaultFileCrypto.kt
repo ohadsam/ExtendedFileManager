@@ -25,7 +25,8 @@ class VaultFileCrypto
         @ApplicationContext private val context: Context,
     ) {
         private val masterKey: MasterKey by lazy {
-            MasterKey.Builder(context, VAULT_FILE_MASTER_KEY_ALIAS)
+            MasterKey
+                .Builder(context, VAULT_FILE_MASTER_KEY_ALIAS)
                 .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
                 .build()
         }

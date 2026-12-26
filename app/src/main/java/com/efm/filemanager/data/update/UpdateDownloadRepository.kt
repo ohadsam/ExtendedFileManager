@@ -35,7 +35,8 @@ class UpdateDownloadRepository
             fileName: String,
         ): Long {
             val request =
-                DownloadManager.Request(url.toUri())
+                DownloadManager
+                    .Request(url.toUri())
                     .setTitle(fileName)
                     .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
                     .setDestinationInExternalFilesDir(context, Environment.DIRECTORY_DOWNLOADS, fileName)

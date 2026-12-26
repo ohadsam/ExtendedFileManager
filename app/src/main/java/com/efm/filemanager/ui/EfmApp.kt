@@ -64,7 +64,12 @@ fun EfmApp(
     val navController = rememberNavController()
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
-    val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
+    val currentRoute =
+        navController
+            .currentBackStackEntryAsState()
+            .value
+            ?.destination
+            ?.route
     val currentDestination =
         EfmDestination.entries.firstOrNull { it.route == currentRoute } ?: EfmDestination.Dashboard
     val whatsNewEntries by whatsNewViewModel.entriesToShow.collectAsStateWithLifecycle()

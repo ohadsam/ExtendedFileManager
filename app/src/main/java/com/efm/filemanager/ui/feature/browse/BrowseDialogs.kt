@@ -45,6 +45,7 @@ internal fun BrowseSnackbarEffect(
                         )
                     if (result == SnackbarResult.ActionPerformed) viewModel.undoDelete(event.trashedFileIds)
                 }
+
                 is BrowseEvent.DeleteBlockedByLock -> {
                     val message = context.getString(R.string.delete_blocked_by_lock, event.lockedEntries.size)
                     val result = snackbarHostState.showSnackbar(message = message, actionLabel = unlockLabel)
@@ -52,6 +53,7 @@ internal fun BrowseSnackbarEffect(
                         viewModel.metadataActions.unlock(event.lockedEntries.map { it.uri })
                     }
                 }
+
                 is BrowseEvent.AddToVaultBlockedByLock -> {
                     val message = context.getString(R.string.add_to_vault_blocked_by_lock, event.lockedEntries.size)
                     val result = snackbarHostState.showSnackbar(message = message, actionLabel = unlockLabel)
@@ -59,8 +61,10 @@ internal fun BrowseSnackbarEffect(
                         viewModel.metadataActions.unlock(event.lockedEntries.map { it.uri })
                     }
                 }
-                is BrowseEvent.OperationFailed ->
+
+                is BrowseEvent.OperationFailed -> {
                     snackbarHostState.showSnackbar(operationFailedMessage(context, event.cause))
+                }
             }
         }
     }
@@ -97,7 +101,7 @@ internal fun BrowseDialogs(
     scope: CoroutineScope,
 ) {
     when (dialog) {
-        BrowseDialog.CREATE ->
+        BrowseDialog.CREATE -> {
             CreateEntryDialog(
                 onConfirm = { name, type ->
                     createEntry(viewModel, name, type)
@@ -105,9 +109,13 @@ internal fun BrowseDialogs(
                 },
                 onDismiss = onFinished,
             )
-        BrowseDialog.RENAME ->
+        }
+
+        BrowseDialog.RENAME -> {
             RenameDialog(target = context.selectedEntries.firstOrNull(), viewModel = viewModel, onFinished = onFinished)
-        BrowseDialog.DELETE ->
+        }
+
+        BrowseDialog.DELETE -> {
             ConfirmDangerousActionDialog(
                 title = stringResource(R.string.delete_confirm_title),
                 message = stringResource(R.string.delete_confirm_message, context.selectedEntries.size),
@@ -118,16 +126,33 @@ internal fun BrowseDialogs(
                 },
                 onDismiss = onFinished,
             )
-        BrowseDialog.TAG_PICKER -> TagPickerCase(context = context, viewModel = viewModel, scope = scope, onFinished = onFinished)
-        BrowseDialog.DETAILS ->
+        }
+
+        BrowseDialog.TAG_PICKER -> {
+            TagPickerCase(context = context, viewModel = viewModel, scope = scope, onFinished = onFinished)
+        }
+
+        BrowseDialog.DETAILS -> {
             context.selectedEntries.firstOrNull()?.let { entry ->
                 FileDetailsSheet(entry = entry, onDismiss = onFinished, onOpenManageTags = context.onOpenManageTags)
             }
-        BrowseDialog.FAVORITE_COLLECTION_PICKER ->
+        }
+
+        BrowseDialog.FAVORITE_COLLECTION_PICKER -> {
             FavoriteCollectionPickerCase(context = context, viewModel = viewModel, scope = scope, onFinished = onFinished)
-        BrowseDialog.ADD_TO_VAULT -> AddToVaultCase(context = context, viewModel = viewModel, onFinished = onFinished)
-        BrowseDialog.SHARE -> ShareLauncher(entries = context.selectedEntries, onFinished = onFinished)
-        null -> Unit
+        }
+
+        BrowseDialog.ADD_TO_VAULT -> {
+            AddToVaultCase(context = context, viewModel = viewModel, onFinished = onFinished)
+        }
+
+        BrowseDialog.SHARE -> {
+            ShareLauncher(entries = context.selectedEntries, onFinished = onFinished)
+        }
+
+        null -> {
+            Unit
+        }
     }
 
     DestinationPickerCase(context = context, viewModel = viewModel)

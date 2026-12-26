@@ -33,7 +33,9 @@ import javax.inject.Inject
  * recurring schedule rather than only when the user explicitly triggers them.
  */
 @HiltAndroidApp
-class EfmApplication : Application(), Configuration.Provider {
+class EfmApplication :
+    Application(),
+    Configuration.Provider {
     @Inject
     lateinit var workerFactory: HiltWorkerFactory
 

@@ -3,7 +3,9 @@ package com.efm.filemanager.data.advisor
 import androidx.work.Data
 import androidx.work.workDataOf
 
-data class AdvisorScanProgress(val filesScanned: Int)
+data class AdvisorScanProgress(
+    val filesScanned: Int,
+)
 
 internal const val ADVISOR_SCAN_WORK_NAME = "storage_advisor_scan"
 internal const val KEY_ADVISOR_RESULT_COUNT = "resultCount"

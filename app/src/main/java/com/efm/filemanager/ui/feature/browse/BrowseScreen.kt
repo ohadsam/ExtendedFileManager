@@ -254,11 +254,23 @@ private fun BrowseBody(
 ) {
     val groups = remember(uiState.files, uiState.querySpec) { uiState.querySpec.groupResult(uiState.files) }
     when {
-        !uiState.hasAccess -> GrantAccessEmptyState(modifier = modifier, onGrantClick = onGrantClick)
-        uiState.isLoading && uiState.files.isEmpty() -> LoadingState(modifier)
-        uiState.files.isEmpty() -> EmptyFolderState(modifier)
-        groups.sumOf { it.files.size } == 0 -> NoMatchesState(modifier)
-        else ->
+        !uiState.hasAccess -> {
+            GrantAccessEmptyState(modifier = modifier, onGrantClick = onGrantClick)
+        }
+
+        uiState.isLoading && uiState.files.isEmpty() -> {
+            LoadingState(modifier)
+        }
+
+        uiState.files.isEmpty() -> {
+            EmptyFolderState(modifier)
+        }
+
+        groups.sumOf { it.files.size } == 0 -> {
+            NoMatchesState(modifier)
+        }
+
+        else -> {
             GroupedFileList(
                 modifier = modifier,
                 groups = groups,
@@ -266,6 +278,7 @@ private fun BrowseBody(
                 viewMode = uiState.viewMode,
                 actions = FileEntryActions(onEntryClick, { entry -> toggleSelection(selectedUris, entry.uri) }),
             )
+        }
     }
 }
 

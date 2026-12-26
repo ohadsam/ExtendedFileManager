@@ -13,7 +13,9 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-data class ManageTagsUiState(val tags: List<FileTag> = emptyList())
+data class ManageTagsUiState(
+    val tags: List<FileTag> = emptyList(),
+)
 
 @HiltViewModel
 class ManageTagsViewModel

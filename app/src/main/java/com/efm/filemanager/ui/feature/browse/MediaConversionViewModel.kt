@@ -18,7 +18,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-data class MediaConversionUiState(val isRunning: Boolean = false)
+data class MediaConversionUiState(
+    val isRunning: Boolean = false,
+)
 
 sealed interface MediaConversionEvent {
     data object Failed : MediaConversionEvent
