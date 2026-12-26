@@ -1,5 +1,3 @@
-@file:OptIn(markerClass = [UnstableApi::class])
-
 package com.efm.filemanager.data.media
 
 import android.content.Context
@@ -41,6 +39,7 @@ private const val UNSUPPORTED_MESSAGE = "Only video and audio files can be conve
  * so the result is staged through a temp cache file and then copied into the real destination --
  * the same pattern `data.archive.SevenZipArchiveSupport` uses for 7z.
  */
+@UnstableApi
 class MediaConversionRepository
     @Inject
     constructor(
