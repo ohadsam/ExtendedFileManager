@@ -207,6 +207,7 @@
     <string name="archive_progress_cancel">בטל</string>
 
     <string name="action_convert">המר</string>
+    <string name="action_extract_audio">חלץ אודיו</string>
     <string name="convert_progress_title">ממיר…</string>
     <string name="convert_progress_cancel">בטל</string>
     <string name="convert_progress_percent">%d%%</string>

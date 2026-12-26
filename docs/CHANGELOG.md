@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.31.0 (2026-12-26)
+
+- Added "Extract audio": a single selected video file's selection menu
+  can now produce an AAC/M4A audio-only copy, dropping the video
+  track, via the same Media3 Transformer path Convert already uses.
+
 ## v0.30.0 (2026-12-26)
 
 - Convert now shows real progress instead of a plain spinner: a
