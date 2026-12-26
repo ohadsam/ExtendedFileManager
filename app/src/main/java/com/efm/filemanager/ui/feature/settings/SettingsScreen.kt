@@ -24,6 +24,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -31,6 +33,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -60,6 +63,7 @@ fun SettingsScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val updateState by updateViewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val snackbarHostState = remember { SnackbarHostState() }
     val installPermissionLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
             if (canInstallPackages(context)) updateViewModel.startDownload()
@@ -78,13 +82,13 @@ fun SettingsScreen(
                 },
             )
         },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
         SettingsBody(
             modifier = Modifier.padding(innerPadding),
             uiState = uiState,
             viewModel = viewModel,
-            navActions = navActions,
-            onCheckForUpdates = updateViewModel::checkForUpdate,
+            actions = SettingsBodyActions(navActions, updateViewModel::checkForUpdate, snackbarHostState),
         )
     }
     UpdateCheckDialog(
@@ -104,13 +108,19 @@ fun SettingsScreen(
     )
 }
 
+/** Bundled so [SettingsBody] stays under detekt's `LongParameterList` threshold. */
+private data class SettingsBodyActions(
+    val navActions: SettingsNavActions,
+    val onCheckForUpdates: () -> Unit,
+    val snackbarHostState: SnackbarHostState,
+)
+
 @Composable
 private fun SettingsBody(
     modifier: Modifier,
     uiState: SettingsUiState,
     viewModel: SettingsViewModel,
-    navActions: SettingsNavActions,
-    onCheckForUpdates: () -> Unit,
+    actions: SettingsBodyActions,
 ) {
     val context = LocalContext.current
     Column(modifier = modifier.verticalScroll(rememberScrollState())) {
@@ -156,19 +166,29 @@ private fun SettingsBody(
             onNotifyMeEnabledChange = viewModel::setNotifyMeEnabled,
         )
         HorizontalDivider()
-        LogsSection(onOpenLogs = navActions.onOpenLogs)
-        HorizontalDivider()
-        AuditSection(onOpenAudit = navActions.onOpenAudit)
-        HorizontalDivider()
-        HelpSection(onOpenHelp = navActions.onOpenHelp)
-        HorizontalDivider()
-        AboutSection(
-            appVersionName = currentAppVersionName(context),
-            onCheckForUpdates = onCheckForUpdates,
-            onShareWhatsApp = { shareAppViaWhatsApp(context) },
-            onShareEmail = { shareAppViaEmail(context) },
-        )
+        SettingsBodyTail(actions)
     }
+}
+
+// Extracted so SettingsBody() stays under detekt's LongMethod threshold -- same rationale
+// InsightsSettingsSectionHost() above already documents for its own split.
+@Composable
+private fun SettingsBodyTail(actions: SettingsBodyActions) {
+    val context = LocalContext.current
+    AppLockSettingsSection(snackbarHostState = actions.snackbarHostState)
+    HorizontalDivider()
+    LogsSection(onOpenLogs = actions.navActions.onOpenLogs)
+    HorizontalDivider()
+    AuditSection(onOpenAudit = actions.navActions.onOpenAudit)
+    HorizontalDivider()
+    HelpSection(onOpenHelp = actions.navActions.onOpenHelp)
+    HorizontalDivider()
+    AboutSection(
+        appVersionName = currentAppVersionName(context),
+        onCheckForUpdates = actions.onCheckForUpdates,
+        onShareWhatsApp = { shareAppViaWhatsApp(context) },
+        onShareEmail = { shareAppViaEmail(context) },
+    )
 }
 
 @Composable

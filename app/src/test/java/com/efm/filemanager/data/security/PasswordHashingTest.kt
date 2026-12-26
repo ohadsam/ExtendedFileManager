@@ -1,10 +1,10 @@
-package com.efm.filemanager.data.vault
+package com.efm.filemanager.data.security
 
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class VaultPasswordHashingTest {
+class PasswordHashingTest {
     @Test
     fun `hashing the same password with the same salt is deterministic`() {
         val salt = generateSalt()
