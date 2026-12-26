@@ -44,6 +44,7 @@ fun BrowseScreen(
     navActions: BrowseNavActions,
     viewModel: BrowseViewModel = hiltViewModel(),
     archiveViewModel: ArchiveViewModel = hiltViewModel(),
+    mediaConversionViewModel: MediaConversionViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val tags by viewModel.tags.collectAsStateWithLifecycle()
@@ -55,10 +56,13 @@ fun BrowseScreen(
     val selectedUris = remember { mutableStateListOf<Uri>() }
     val dialogState = remember { BrowseScreenDialogState() }
     val selectedEntries = uiState.files.filter { selectedUris.contains(it.uri) }
+    val parentUri = uiState.breadcrumbs.lastOrNull()?.uri
     val snackbarHostState = remember { SnackbarHostState() }
     val selectionActions = buildSelectionActions(selectedUris, selectedEntries, viewModel, scope) { dialogState.dialog = it }
     val archiveActions = buildArchiveBarActions(selectedEntries) { dialogState.archiveRequest = it }
-    val selectionBarState = buildSelectionBarState(selectedUris, selectedEntries, selectionActions, archiveActions)
+    val mediaActions =
+        buildMediaConversionBarActions(selectedEntries, parentUri) { entry, uri -> mediaConversionViewModel.convert(entry, uri) }
+    val selectionBarState = buildSelectionBarState(selectedUris, selectedEntries, selectionActions, archiveActions, mediaActions)
 
     BrowseSnackbarEffect(viewModel = viewModel, snackbarHostState = snackbarHostState)
 
@@ -73,10 +77,11 @@ fun BrowseScreen(
         dialogState = dialogState,
         viewModel = viewModel,
         archiveViewModel = archiveViewModel,
+        mediaConversionViewModel = mediaConversionViewModel,
         inputs =
             BrowseDialogsInputs(
                 selectedEntries = selectedEntries,
-                parentUri = uiState.breadcrumbs.lastOrNull()?.uri,
+                parentUri = parentUri,
                 onOpenManageTags = navActions.onOpenManageTags,
                 onSelectionCleared = { selectedUris.clear() },
             ),
@@ -165,6 +170,7 @@ private fun BrowseDialogsSection(
     dialogState: BrowseScreenDialogState,
     viewModel: BrowseViewModel,
     archiveViewModel: ArchiveViewModel,
+    mediaConversionViewModel: MediaConversionViewModel,
     inputs: BrowseDialogsInputs,
 ) {
     val pickerState by viewModel.picker.pickerState.collectAsStateWithLifecycle()
@@ -180,6 +186,7 @@ private fun BrowseDialogsSection(
             onOpenManageTags = inputs.onOpenManageTags,
         )
     BrowseScreenDialogs(dialogState, viewModel, archiveViewModel, context, inputs.onSelectionCleared)
+    MediaConversionProgressOverlay(mediaConversionViewModel = mediaConversionViewModel)
 }
 
 @Composable

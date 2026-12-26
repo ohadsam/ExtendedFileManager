@@ -206,6 +206,11 @@
     <string name="archive_progress_count">%d files so far</string>
     <string name="archive_progress_cancel">Cancel</string>
 
+    <string name="action_convert">Convert</string>
+    <string name="convert_progress_title">Converting…</string>
+    <string name="convert_progress_cancel">Cancel</string>
+    <string name="convert_failed">Couldn\'t convert this file</string>
+
     <string name="duplicates_scan">Scan for duplicates</string>
     <string name="duplicates_cancel_scan">Cancel scan</string>
     <string name="duplicates_comparing">Comparing files…</string>

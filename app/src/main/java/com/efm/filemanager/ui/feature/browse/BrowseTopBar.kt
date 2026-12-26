@@ -224,6 +224,15 @@ private fun SelectionMoreMenu(
         )
         TransferMenuItems(state = state, onDismiss = onDismiss)
         ArchiveMenuItems(state = state, onDismiss = onDismiss)
+        if (state.canConvert) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.action_convert)) },
+                onClick = {
+                    onDismiss()
+                    state.mediaActions.onConvert()
+                },
+            )
+        }
     }
 }
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.29.0 (2026-12-26)
+
+- Added media conversion: convert a video to MP4/H.264 or an audio
+  file to AAC/M4A, using Android's own codecs (Media3 Transformer) --
+  no bundled FFmpeg, no arbitrary format-to-format conversion. Look
+  for "Convert" in a single video or audio file's selection menu.
+
 ## v0.28.0 (2026-12-26)
 
 - Compress/Extract now also supports 7z (create and extract) and RAR
