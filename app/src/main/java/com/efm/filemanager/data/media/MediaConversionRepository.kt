@@ -1,8 +1,11 @@
+@file:OptIn(markerClass = [UnstableApi::class])
+
 package com.efm.filemanager.data.media
 
 import android.content.Context
 import android.net.Uri
 import androidx.media3.common.MediaItem
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.transformer.Composition
 import androidx.media3.transformer.ExportException
 import androidx.media3.transformer.ExportResult
