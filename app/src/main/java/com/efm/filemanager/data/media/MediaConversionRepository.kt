@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.media3.common.MediaItem
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.transformer.Composition
+import androidx.media3.transformer.EditedMediaItem
 import androidx.media3.transformer.ExportException
 import androidx.media3.transformer.ExportResult
 import androidx.media3.transformer.ProgressHolder
@@ -30,6 +31,7 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
 private const val UNSUPPORTED_MESSAGE = "Only video and audio files can be converted"
+private const val NOT_A_VIDEO_MESSAGE = "Only video files have an audio track to extract"
 private const val PROGRESS_POLL_INTERVAL_MS = 300L
 
 /**
@@ -38,6 +40,9 @@ private const val PROGRESS_POLL_INTERVAL_MS = 300L
  * is the same codec stack, not a separate native library). Deliberately not a general
  * format-to-format converter -- see docs/PLAN.md's Phase 20 note on why this stays scoped to
  * whatever Android's own encoders already support, rather than bundling something like FFmpeg.
+ *
+ * [extractAudio] shares the same [export]/[runTransform] path, swapping in an [EditedMediaItem]
+ * with its video track removed instead of a plain [MediaItem] -- [Transformer] accepts either.
  *
  * [Transformer] must be created and driven from a single thread that has a [android.os.Looper]
  * (its own Javadoc: "Transformer instances must be accessed from a single application thread"),
@@ -65,22 +70,48 @@ class MediaConversionRepository
                         else -> error(UNSUPPORTED_MESSAGE)
                     }
                 val outputExtension = if (isVideo) "mp4" else "m4a"
-                val outputMimeType = if (isVideo) "video/mp4" else "audio/mp4"
-                val outputName = "${source.name.substringBeforeLast('.')}.$outputExtension"
-                withContext(Dispatchers.IO) {
-                    PathGuard.checkAllowed(targetParentUri)
-                    val targetParent = requireTreeDocument(context, targetParentUri)
-                    val outputFile = requireNotNull(targetParent.createFile(outputMimeType, outputName)) { "Could not create output file" }
-                    withTempCacheFile(context, "efm_convert_", ".$outputExtension") { tempFile ->
-                        runTransform(context, source.uri, tempFile.absolutePath, onProgress)
-                        copyFileToDocument(context, tempFile, outputFile)
-                    }
+                val editedMediaItem = EditedMediaItem.Builder(MediaItem.fromUri(source.uri)).build()
+                export(source, targetParentUri, outputExtension, editedMediaItem, onProgress)
+            }
+
+        suspend fun extractAudio(
+            source: FileEntry,
+            targetParentUri: Uri,
+            onProgress: (Int) -> Unit,
+        ): Result<Unit> =
+            runCatching {
+                if (source.category() != FileCategory.VIDEO) error(NOT_A_VIDEO_MESSAGE)
+                val editedMediaItem =
+                    EditedMediaItem
+                        .Builder(MediaItem.fromUri(source.uri))
+                        .setRemoveVideo(true)
+                        .build()
+                export(source, targetParentUri, "m4a", editedMediaItem, onProgress)
+            }
+
+        private suspend fun export(
+            source: FileEntry,
+            targetParentUri: Uri,
+            outputExtension: String,
+            editedMediaItem: EditedMediaItem,
+            onProgress: (Int) -> Unit,
+        ) {
+            val outputMimeType = if (outputExtension == "mp4") "video/mp4" else "audio/mp4"
+            val outputName = "${source.name.substringBeforeLast('.')}.$outputExtension"
+            withContext(Dispatchers.IO) {
+                PathGuard.checkAllowed(targetParentUri)
+                val targetParent = requireTreeDocument(context, targetParentUri)
+                val outputFile = requireNotNull(targetParent.createFile(outputMimeType, outputName)) { "Could not create output file" }
+                withTempCacheFile(context, "efm_convert_", ".$outputExtension") { tempFile ->
+                    runTransform(context, editedMediaItem, tempFile.absolutePath, onProgress)
+                    copyFileToDocument(context, tempFile, outputFile)
                 }
             }
+        }
 
         private suspend fun runTransform(
             context: Context,
-            sourceUri: Uri,
+            editedMediaItem: EditedMediaItem,
             outputPath: String,
             onProgress: (Int) -> Unit,
         ) = withContext(Dispatchers.Main) {
@@ -114,7 +145,7 @@ class MediaConversionRepository
                         progressJob.cancel()
                         transformer.cancel()
                     }
-                    transformer.start(MediaItem.fromUri(sourceUri), outputPath)
+                    transformer.start(editedMediaItem, outputPath)
                 }
             }
         }

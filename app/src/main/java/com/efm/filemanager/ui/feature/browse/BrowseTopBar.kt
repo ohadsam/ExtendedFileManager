@@ -233,6 +233,15 @@ private fun SelectionMoreMenu(
                 },
             )
         }
+        if (state.canExtractAudio) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.action_extract_audio)) },
+                onClick = {
+                    onDismiss()
+                    state.mediaActions.onExtractAudio()
+                },
+            )
+        }
     }
 }
 

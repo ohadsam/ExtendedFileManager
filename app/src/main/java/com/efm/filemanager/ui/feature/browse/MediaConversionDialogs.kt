@@ -21,15 +21,18 @@ internal fun buildMediaConversionBarActions(
     selectedEntries: List<FileEntry>,
     parentUri: Uri?,
     onConvert: (FileEntry, Uri) -> Unit,
-): MediaConversionBarActions =
-    MediaConversionBarActions(
-        onConvert = {
-            val entry = selectedEntries.singleOrNull()
-            if (entry != null && parentUri != null) onConvert(entry, parentUri)
-        },
+    onExtractAudio: (FileEntry, Uri) -> Unit,
+): MediaConversionBarActions {
+    val entry = selectedEntries.singleOrNull()
+    return MediaConversionBarActions(
+        onConvert = { if (entry != null && parentUri != null) onConvert(entry, parentUri) },
+        onExtractAudio = { if (entry != null && parentUri != null) onExtractAudio(entry, parentUri) },
     )
+}
 
 internal fun canConvert(selectedEntries: List<FileEntry>): Boolean {
     val category = selectedEntries.singleOrNull()?.category()
     return category == FileCategory.VIDEO || category == FileCategory.AUDIO
 }
+
+internal fun canExtractAudio(selectedEntries: List<FileEntry>): Boolean = selectedEntries.singleOrNull()?.category() == FileCategory.VIDEO

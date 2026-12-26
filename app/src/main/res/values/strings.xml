@@ -207,6 +207,7 @@
     <string name="archive_progress_cancel">Cancel</string>
 
     <string name="action_convert">Convert</string>
+    <string name="action_extract_audio">Extract audio</string>
     <string name="convert_progress_title">Converting…</string>
     <string name="convert_progress_cancel">Cancel</string>
     <string name="convert_progress_percent">%d%%</string>

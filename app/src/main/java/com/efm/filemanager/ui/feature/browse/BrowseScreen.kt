@@ -61,7 +61,12 @@ fun BrowseScreen(
     val selectionActions = buildSelectionActions(selectedUris, selectedEntries, viewModel, scope) { dialogState.dialog = it }
     val archiveActions = buildArchiveBarActions(selectedEntries) { dialogState.archiveRequest = it }
     val mediaActions =
-        buildMediaConversionBarActions(selectedEntries, parentUri) { entry, uri -> mediaConversionViewModel.convert(entry, uri) }
+        buildMediaConversionBarActions(
+            selectedEntries,
+            parentUri,
+            onConvert = { entry, uri -> mediaConversionViewModel.convert(entry, uri) },
+            onExtractAudio = { entry, uri -> mediaConversionViewModel.extractAudio(entry, uri) },
+        )
     val selectionBarState = buildSelectionBarState(selectedUris, selectedEntries, selectionActions, archiveActions, mediaActions)
 
     BrowseSnackbarEffect(viewModel = viewModel, snackbarHostState = snackbarHostState)

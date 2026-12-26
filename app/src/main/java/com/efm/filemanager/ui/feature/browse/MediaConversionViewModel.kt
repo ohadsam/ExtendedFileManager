@@ -47,12 +47,23 @@ class MediaConversionViewModel
         fun convert(
             entry: FileEntry,
             parentUri: Uri,
+        ) = run(entry, parentUri, mediaConversionRepository::convert)
+
+        fun extractAudio(
+            entry: FileEntry,
+            parentUri: Uri,
+        ) = run(entry, parentUri, mediaConversionRepository::extractAudio)
+
+        private fun run(
+            entry: FileEntry,
+            parentUri: Uri,
+            operation: suspend (FileEntry, Uri, (Int) -> Unit) -> Result<Unit>,
         ) {
             _uiState.value = MediaConversionUiState(isRunning = true)
             job =
                 viewModelScope.launch {
                     val result =
-                        mediaConversionRepository.convert(entry, parentUri) { progress ->
+                        operation(entry, parentUri) { progress ->
                             _uiState.value = MediaConversionUiState(isRunning = true, progress = progress)
                         }
                     _uiState.value = MediaConversionUiState()

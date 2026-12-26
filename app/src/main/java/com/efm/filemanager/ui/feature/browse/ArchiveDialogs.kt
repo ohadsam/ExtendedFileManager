@@ -155,6 +155,7 @@ internal fun buildSelectionBarState(
         selectedCount = selectedUris.size,
         canExtract = selectedEntries.singleOrNull()?.name?.let { ArchiveFormat.fromFileName(it) != null } == true,
         canConvert = canConvert(selectedEntries),
+        canExtractAudio = canExtractAudio(selectedEntries),
         actions = selectionActions,
         archiveActions = archiveActions,
         mediaActions = mediaActions,
