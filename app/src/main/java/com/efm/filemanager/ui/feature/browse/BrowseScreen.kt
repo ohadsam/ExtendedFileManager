@@ -3,7 +3,6 @@ package com.efm.filemanager.ui.feature.browse
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,15 +10,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.FolderOpen
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -29,8 +26,6 @@ import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.efm.filemanager.R
@@ -39,6 +34,8 @@ import com.efm.filemanager.domain.model.FileTag
 import com.efm.filemanager.domain.model.PreviewType
 import com.efm.filemanager.domain.model.previewType
 import com.efm.filemanager.domain.query.groupResult
+import com.efm.filemanager.ui.components.EmptyState
+import com.efm.filemanager.ui.components.EmptyStateAction
 import com.efm.filemanager.ui.components.FileEntryActions
 import com.efm.filemanager.ui.components.GroupedFileList
 
@@ -270,25 +267,13 @@ private fun GrantAccessEmptyState(
     modifier: Modifier = Modifier,
     onGrantClick: () -> Unit,
 ) {
-    Column(
-        modifier = modifier.fillMaxSize().padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Icon(
-            imageVector = Icons.Filled.FolderOpen,
-            contentDescription = null,
-            modifier = Modifier.padding(bottom = 16.dp),
-        )
-        Text(stringResource(R.string.grant_access_title), style = MaterialTheme.typography.titleMedium)
-        Text(
-            text = stringResource(R.string.grant_access_body),
-            style = MaterialTheme.typography.bodyMedium,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 8.dp, bottom = 16.dp),
-        )
-        Button(onClick = onGrantClick) { Text(stringResource(R.string.grant_access_button)) }
-    }
+    EmptyState(
+        icon = Icons.Filled.FolderOpen,
+        title = stringResource(R.string.grant_access_title),
+        modifier = modifier,
+        body = stringResource(R.string.grant_access_body),
+        action = EmptyStateAction(label = stringResource(R.string.grant_access_button), onClick = onGrantClick),
+    )
 }
 
 @Composable
@@ -300,14 +285,10 @@ private fun LoadingState(modifier: Modifier = Modifier) {
 
 @Composable
 private fun EmptyFolderState(modifier: Modifier = Modifier) {
-    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text(stringResource(R.string.folder_empty))
-    }
+    EmptyState(icon = Icons.Filled.FolderOpen, title = stringResource(R.string.folder_empty), modifier = modifier)
 }
 
 @Composable
 private fun NoMatchesState(modifier: Modifier = Modifier) {
-    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text(stringResource(R.string.no_matches))
-    }
+    EmptyState(icon = Icons.Filled.SearchOff, title = stringResource(R.string.no_matches), modifier = modifier)
 }
