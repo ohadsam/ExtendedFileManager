@@ -35,6 +35,7 @@ import com.efm.filemanager.domain.model.PreviewType
 import com.efm.filemanager.domain.model.previewType
 import com.efm.filemanager.domain.query.groupResult
 import com.efm.filemanager.ui.components.EmptyState
+import com.efm.filemanager.ui.components.EmptyStateAction
 import com.efm.filemanager.ui.components.FileEntryActions
 import com.efm.filemanager.ui.components.GroupedFileList
 
@@ -271,8 +272,7 @@ private fun GrantAccessEmptyState(
         title = stringResource(R.string.grant_access_title),
         modifier = modifier,
         body = stringResource(R.string.grant_access_body),
-        actionLabel = stringResource(R.string.grant_access_button),
-        onAction = onGrantClick,
+        action = EmptyStateAction(label = stringResource(R.string.grant_access_button), onClick = onGrantClick),
     )
 }
 
