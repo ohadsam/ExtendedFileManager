@@ -8,11 +8,11 @@
   patched versions of several old, vulnerable build-time transitive
   dependencies (logback-classic, Jetifier, bundletool) that GitHub's
   dependency graph had flagged -- none of them ship inside the app
-  itself, but they ran on every CI build. `android.newDsl=false` keeps
-  the existing `org.jetbrains.kotlin.android` plugin working as before;
-  migrating to AGP 9's built-in Kotlin integration is tracked
-  separately, since that flag is only deprecated (not yet removed)
-  before AGP 10.
+  itself, but they ran on every CI build. `android.builtInKotlin=false`
+  plus `android.newDsl=false` keep the existing
+  `org.jetbrains.kotlin.android` plugin working as before; migrating to
+  AGP 9's built-in Kotlin integration is tracked separately, since both
+  flags are only deprecated (not yet removed) before AGP 10.
 
 ## v0.29.0 (2026-12-26)
 
