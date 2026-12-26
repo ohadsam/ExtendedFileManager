@@ -143,12 +143,15 @@ internal fun buildSelectionBarState(
     selectedEntries: List<FileEntry>,
     selectionActions: SelectionBarActions,
     archiveActions: ArchiveBarActions,
+    mediaActions: MediaConversionBarActions,
 ): SelectionBarState =
     SelectionBarState(
         selectedCount = selectedUris.size,
         canExtract = selectedEntries.singleOrNull()?.name?.let { ArchiveFormat.fromFileName(it) != null } == true,
+        canConvert = canConvert(selectedEntries),
         actions = selectionActions,
         archiveActions = archiveActions,
+        mediaActions = mediaActions,
     )
 
 internal fun ensureExtension(

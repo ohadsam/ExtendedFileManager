@@ -206,6 +206,11 @@
     <string name="archive_progress_count">%d קבצים עד כה</string>
     <string name="archive_progress_cancel">בטל</string>
 
+    <string name="action_convert">המר</string>
+    <string name="convert_progress_title">ממיר…</string>
+    <string name="convert_progress_cancel">בטל</string>
+    <string name="convert_failed">לא ניתן להמיר את הקובץ</string>
+
     <string name="duplicates_scan">סרוק כפילויות</string>
     <string name="duplicates_cancel_scan">בטל סריקה</string>
     <string name="duplicates_comparing">משווה קבצים…</string>
