@@ -33,7 +33,9 @@ private const val SEARCH_DEBOUNCE_MS = 300L
 private const val STOP_TIMEOUT_MS = 5_000L
 
 sealed interface SearchEvent {
-    data class AddToVaultBlockedByLock(val lockedEntries: List<FileEntry>) : SearchEvent
+    data class AddToVaultBlockedByLock(
+        val lockedEntries: List<FileEntry>,
+    ) : SearchEvent
 
     data object OperationFailed : SearchEvent
 }

@@ -13,7 +13,7 @@ internal fun FavoritesDialogHost(
     onDismiss: () -> Unit,
 ) {
     when (dialog) {
-        is FavoritesDialog.CreateCollection ->
+        is FavoritesDialog.CreateCollection -> {
             TextInputDialog(
                 title = stringResource(R.string.favorites_new_collection),
                 confirmLabel = stringResource(R.string.create_entry_confirm),
@@ -23,7 +23,9 @@ internal fun FavoritesDialogHost(
                 },
                 onDismiss = onDismiss,
             )
-        is FavoritesDialog.Rename ->
+        }
+
+        is FavoritesDialog.Rename -> {
             TextInputDialog(
                 title = stringResource(R.string.rename_title),
                 confirmLabel = stringResource(R.string.rename_confirm),
@@ -34,7 +36,9 @@ internal fun FavoritesDialogHost(
                 },
                 onDismiss = onDismiss,
             )
-        is FavoritesDialog.Delete ->
+        }
+
+        is FavoritesDialog.Delete -> {
             ConfirmDangerousActionDialog(
                 title = stringResource(R.string.favorites_delete_collection_title),
                 message = stringResource(R.string.favorites_delete_collection_message, dialog.collection.name),
@@ -45,6 +49,10 @@ internal fun FavoritesDialogHost(
                 },
                 onDismiss = onDismiss,
             )
-        null -> Unit
+        }
+
+        null -> {
+            Unit
+        }
     }
 }

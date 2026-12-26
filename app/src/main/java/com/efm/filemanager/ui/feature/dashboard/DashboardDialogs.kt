@@ -13,7 +13,7 @@ internal fun DashboardDialogHost(
     onDismiss: () -> Unit,
 ) {
     when (dialog) {
-        DashboardDialog.SaveLayout ->
+        DashboardDialog.SaveLayout -> {
             TextInputDialog(
                 title = stringResource(R.string.dashboard_save_layout_title),
                 confirmLabel = stringResource(R.string.dashboard_save_layout_confirm),
@@ -23,7 +23,9 @@ internal fun DashboardDialogHost(
                 },
                 onDismiss = onDismiss,
             )
-        is DashboardDialog.RenameLayout ->
+        }
+
+        is DashboardDialog.RenameLayout -> {
             TextInputDialog(
                 title = stringResource(R.string.rename_title),
                 confirmLabel = stringResource(R.string.rename_confirm),
@@ -34,7 +36,9 @@ internal fun DashboardDialogHost(
                 },
                 onDismiss = onDismiss,
             )
-        is DashboardDialog.DeleteLayout ->
+        }
+
+        is DashboardDialog.DeleteLayout -> {
             ConfirmDangerousActionDialog(
                 title = stringResource(R.string.dashboard_delete_layout_title),
                 message = stringResource(R.string.dashboard_delete_layout_message, dialog.layout.name),
@@ -45,6 +49,10 @@ internal fun DashboardDialogHost(
                 },
                 onDismiss = onDismiss,
             )
-        null -> Unit
+        }
+
+        null -> {
+            Unit
+        }
     }
 }

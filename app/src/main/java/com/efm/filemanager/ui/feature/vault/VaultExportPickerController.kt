@@ -69,7 +69,10 @@ class VaultExportPickerController(
     }
 
     fun confirm() {
-        val targetUri = _pickerState.value.breadcrumbs.lastOrNull()?.uri ?: return
+        val targetUri =
+            _pickerState.value.breadcrumbs
+                .lastOrNull()
+                ?.uri ?: return
         val ids = pendingIds
         dismiss()
         scope.launch {

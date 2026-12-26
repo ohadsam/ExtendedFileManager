@@ -311,16 +311,26 @@ private fun DashboardWidgetRow(
     navActions: DashboardNavActions,
 ) {
     when (config.type) {
-        DashboardWidgetType.STORAGE_SUMMARY ->
+        DashboardWidgetType.STORAGE_SUMMARY -> {
             StorageSummaryCard(uiState.storageStats, config.size, onClick = navActions.onOpenStatistics)
-        DashboardWidgetType.DUPLICATES ->
+        }
+
+        DashboardWidgetType.DUPLICATES -> {
             DuplicatesCard(uiState.duplicatesSummary, config.size, onClick = navActions.onOpenDuplicates)
+        }
+
         // No size-dependent content yet -- there's nothing more for this card to show or trim.
-        DashboardWidgetType.INSIGHTS -> InsightsCard(uiState.advisorFlaggedCount, onClick = navActions.onOpenInsights)
-        DashboardWidgetType.FAVORITES ->
+        DashboardWidgetType.INSIGHTS -> {
+            InsightsCard(uiState.advisorFlaggedCount, onClick = navActions.onOpenInsights)
+        }
+
+        DashboardWidgetType.FAVORITES -> {
             FavoritesCard(uiState.favoriteEntries, config.size, onClick = navActions.onOpenFavorites)
-        DashboardWidgetType.LOW_STORAGE ->
+        }
+
+        DashboardWidgetType.LOW_STORAGE -> {
             LowStorageCard(uiState.freeStorageBytes, config.size, onClick = navActions.onOpenStatistics)
+        }
     }
 }
 
@@ -402,10 +412,17 @@ private fun FavoritesCard(
 ) {
     DashboardCard(title = stringResource(R.string.dashboard_favorites_title), onClick = onClick) {
         when {
-            entries.isEmpty() -> Text(stringResource(R.string.dashboard_favorites_empty), style = MaterialTheme.typography.bodySmall)
-            size == DashboardWidgetSize.COMPACT ->
+            entries.isEmpty() -> {
+                Text(stringResource(R.string.dashboard_favorites_empty), style = MaterialTheme.typography.bodySmall)
+            }
+
+            size == DashboardWidgetSize.COMPACT -> {
                 Text(stringResource(R.string.dashboard_favorites_count, entries.size), style = MaterialTheme.typography.bodyMedium)
-            else -> entries.forEach { entry -> Text(entry.name, style = MaterialTheme.typography.bodyMedium) }
+            }
+
+            else -> {
+                entries.forEach { entry -> Text(entry.name, style = MaterialTheme.typography.bodyMedium) }
+            }
         }
     }
 }

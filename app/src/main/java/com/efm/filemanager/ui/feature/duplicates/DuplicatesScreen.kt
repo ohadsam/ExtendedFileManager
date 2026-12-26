@@ -137,7 +137,10 @@ private fun DuplicatesSnackbarEffect(
                         viewModel.metadataActions.unlock(event.lockedEntries.map { it.uri })
                     }
                 }
-                DuplicatesEvent.OperationFailed -> snackbarHostState.showSnackbar(operationFailedMessage)
+
+                DuplicatesEvent.OperationFailed -> {
+                    snackbarHostState.showSnackbar(operationFailedMessage)
+                }
             }
         }
     }

@@ -128,7 +128,10 @@ private fun FavoritesSnackbarEffect(
                     val result = snackbarHostState.showSnackbar(message = message, actionLabel = detailsLabel)
                     if (result == SnackbarResult.ActionPerformed) onOpenDetails(event.entry)
                 }
-                FavoritesEvent.OperationFailed -> snackbarHostState.showSnackbar(operationFailedMessage)
+
+                FavoritesEvent.OperationFailed -> {
+                    snackbarHostState.showSnackbar(operationFailedMessage)
+                }
             }
         }
     }

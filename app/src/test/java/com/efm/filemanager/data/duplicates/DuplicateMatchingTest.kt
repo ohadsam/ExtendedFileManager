@@ -31,7 +31,14 @@ class DuplicateMatchingTest {
 
         assertEquals(1, groups.size)
         assertEquals("hash1", groups.single().first)
-        assertEquals(setOf("a.txt", "b.txt"), groups.single().second.map { it.name }.toSet())
+        assertEquals(
+            setOf("a.txt", "b.txt"),
+            groups
+                .single()
+                .second
+                .map { it.name }
+                .toSet(),
+        )
     }
 
     private fun entry(

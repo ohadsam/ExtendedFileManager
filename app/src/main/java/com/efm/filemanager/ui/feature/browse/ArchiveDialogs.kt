@@ -105,21 +105,27 @@ internal fun ArchiveDialogsSection(
 ) {
     if (parentUri != null) {
         when (request) {
-            ArchiveDialogRequest.Compress ->
+            ArchiveDialogRequest.Compress -> {
                 CompressDialog(
                     onDismiss = onFinished,
                     archiveViewModel = archiveViewModel,
                     selectedEntries = selectedEntries,
                     parentUri = parentUri,
                 )
-            is ArchiveDialogRequest.Extract ->
+            }
+
+            is ArchiveDialogRequest.Extract -> {
                 ExtractConflictDialog(
                     request = request.request,
                     parentUri = parentUri,
                     archiveViewModel = archiveViewModel,
                     onDismiss = onFinished,
                 )
-            null -> Unit
+            }
+
+            null -> {
+                Unit
+            }
         }
     }
     ArchiveProgressOverlay(archiveViewModel = archiveViewModel)

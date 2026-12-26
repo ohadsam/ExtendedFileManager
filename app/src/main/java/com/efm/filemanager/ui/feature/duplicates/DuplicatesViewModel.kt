@@ -35,7 +35,9 @@ import javax.inject.Inject
 private const val STOP_TIMEOUT_MS = 5_000L
 
 sealed interface DuplicatesEvent {
-    data class AddToVaultBlockedByLock(val lockedEntries: List<FileEntry>) : DuplicatesEvent
+    data class AddToVaultBlockedByLock(
+        val lockedEntries: List<FileEntry>,
+    ) : DuplicatesEvent
 
     data object OperationFailed : DuplicatesEvent
 }

@@ -7,4 +7,6 @@ package com.efm.filemanager.data.security
  * aren't, so this is an explicit guard rather than relying on the SAF provider to fail (or not)
  * on its own.
  */
-class ProtectedPathException(val path: String) : Exception("This is a protected system location and can't be modified: $path")
+class ProtectedPathException(
+    val path: String,
+) : Exception("This is a protected system location and can't be modified: $path")

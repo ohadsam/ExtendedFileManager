@@ -24,7 +24,8 @@ object DatabaseModule {
     fun provideDatabase(
         @ApplicationContext context: Context,
     ): EfmDatabase =
-        Room.databaseBuilder(context, EfmDatabase::class.java, "efm.db")
+        Room
+            .databaseBuilder(context, EfmDatabase::class.java, "efm.db")
             // Pre-1.0, no real user data to preserve across a schema change yet --
             // proper migrations start once this app actually ships.
             .fallbackToDestructiveMigration()

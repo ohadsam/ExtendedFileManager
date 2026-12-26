@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.29.1 (2026-12-26)
+
+- Security maintenance: upgraded the build toolchain (Android Gradle
+  Plugin 8.9.1 -> 9.5.3, Gradle wrapper 8.14.3 -> 9.6.0, Kotlin 2.0.21
+  -> 2.2.10, KSP, Hilt, ktlint, and detekt Gradle plugins) to pull in
+  patched versions of several old, vulnerable build-time transitive
+  dependencies (logback-classic, Jetifier, bundletool) that GitHub's
+  dependency graph had flagged -- none of them ship inside the app
+  itself, but they ran on every CI build. `android.builtInKotlin=false`
+  plus `android.newDsl=false` keep the existing
+  `org.jetbrains.kotlin.android` plugin working as before; migrating to
+  AGP 9's built-in Kotlin integration is tracked separately, since both
+  flags are only deprecated (not yet removed) before AGP 10.
+
 ## v0.29.0 (2026-12-26)
 
 - Added media conversion: convert a video to MP4/H.264 or an audio

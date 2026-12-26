@@ -142,7 +142,10 @@ private fun PreviewSnackbarEffect(
                         viewModel.metadataActions.unlock(event.lockedEntries.map { it.uri })
                     }
                 }
-                PreviewEvent.OperationFailed -> snackbarHostState.showSnackbar(operationFailedMessage)
+
+                PreviewEvent.OperationFailed -> {
+                    snackbarHostState.showSnackbar(operationFailedMessage)
+                }
             }
         }
     }

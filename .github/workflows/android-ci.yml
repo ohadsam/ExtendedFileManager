@@ -42,10 +42,10 @@ jobs:
           dependency-graph: generate-and-submit
 
       - name: Ktlint check
-        run: ./gradlew ktlintCheck
+        run: ./gradlew ktlintCheck --continue
 
       - name: Detekt
-        run: ./gradlew detekt
+        run: ./gradlew detekt --continue
 
       - name: Android Lint
         run: ./gradlew lintDebug

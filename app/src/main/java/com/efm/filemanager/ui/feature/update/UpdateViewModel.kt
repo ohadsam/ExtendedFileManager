@@ -43,11 +43,15 @@ class UpdateViewModel
             _state.value = UpdateCheckState.Checking
             viewModelScope.launch {
                 when (val result = updateCheckRepository.checkForUpdate()) {
-                    UpdateCheckResult.UpToDate -> _state.value = UpdateCheckState.UpToDate
+                    UpdateCheckResult.UpToDate -> {
+                        _state.value = UpdateCheckState.UpToDate
+                    }
+
                     is UpdateCheckResult.UpdateAvailable -> {
                         pendingUpdate = result
                         _state.value = UpdateCheckState.Available(result.versionName, result.releaseNotes)
                     }
+
                     is UpdateCheckResult.Error -> {
                         Timber.e("Update check failed: %s", result.message)
                         _state.value = UpdateCheckState.Failed(UpdateFailureReason.NETWORK_ERROR)
@@ -91,6 +95,7 @@ class UpdateViewModel
                             _state.value = resolveDownloadedState()
                             return@launch
                         }
+
                         DownloadManager.STATUS_FAILED -> {
                             _state.value = UpdateCheckState.Failed(UpdateFailureReason.DOWNLOAD_FAILED)
                             return@launch

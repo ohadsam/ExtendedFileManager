@@ -50,7 +50,8 @@ class VaultAuthRepository
             withContext(Dispatchers.IO) {
                 val salt = generateSalt()
                 val hash = hashPassword(password, salt)
-                prefs.edit()
+                prefs
+                    .edit()
                     .putString(KEY_PASSWORD_HASH, hash.toBase64())
                     .putString(KEY_PASSWORD_SALT, salt.toBase64())
                     .apply()
@@ -66,7 +67,8 @@ class VaultAuthRepository
         /** Forgets the password, salt, and biometric preference -- the vault's own encrypted files are untouched. */
         suspend fun clearPassword() =
             withContext(Dispatchers.IO) {
-                prefs.edit()
+                prefs
+                    .edit()
                     .remove(KEY_PASSWORD_HASH)
                     .remove(KEY_PASSWORD_SALT)
                     .putBoolean(KEY_BIOMETRIC_ENABLED, false)

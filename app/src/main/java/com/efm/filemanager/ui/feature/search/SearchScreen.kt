@@ -140,7 +140,10 @@ private fun SearchSnackbarEffect(
                         viewModel.metadataActions.unlock(event.lockedEntries.map { it.uri })
                     }
                 }
-                SearchEvent.OperationFailed -> snackbarHostState.showSnackbar(operationFailedMessage)
+
+                SearchEvent.OperationFailed -> {
+                    snackbarHostState.showSnackbar(operationFailedMessage)
+                }
             }
         }
     }
@@ -441,10 +444,19 @@ private fun SearchBody(
     onResultClick: (FileEntry) -> Unit,
 ) {
     when {
-        uiState.isIndexing && uiState.results.isEmpty() -> SearchMessageState(modifier, R.string.search_indexing, showSpinner = true)
-        !uiState.hasSearched -> SearchMessageState(modifier, R.string.search_empty_prompt)
-        groups.sumOf { it.files.size } == 0 -> SearchMessageState(modifier, R.string.search_no_results)
-        else ->
+        uiState.isIndexing && uiState.results.isEmpty() -> {
+            SearchMessageState(modifier, R.string.search_indexing, showSpinner = true)
+        }
+
+        !uiState.hasSearched -> {
+            SearchMessageState(modifier, R.string.search_empty_prompt)
+        }
+
+        groups.sumOf { it.files.size } == 0 -> {
+            SearchMessageState(modifier, R.string.search_no_results)
+        }
+
+        else -> {
             GroupedFileList(
                 modifier = modifier,
                 groups = groups,
@@ -452,6 +464,7 @@ private fun SearchBody(
                 viewMode = uiState.viewMode,
                 actions = FileEntryActions(onResultClick, { entry -> toggleSelection(selectedUris, entry.uri) }),
             )
+        }
     }
 }
 

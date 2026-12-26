@@ -61,7 +61,10 @@ class BrowsePickerController(
     }
 
     fun confirm() {
-        val targetUri = _pickerState.value.breadcrumbs.lastOrNull()?.uri
+        val targetUri =
+            _pickerState.value.breadcrumbs
+                .lastOrNull()
+                ?.uri
         val purpose = _pickerState.value.purpose
         if (targetUri == null || purpose == null) return
         val entries = pendingEntries

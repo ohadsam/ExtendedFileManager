@@ -22,7 +22,9 @@ import javax.inject.Inject
 private const val STOP_TIMEOUT_MS = 5_000L
 
 sealed interface PreviewEvent {
-    data class AddToVaultBlockedByLock(val lockedEntries: List<FileEntry>) : PreviewEvent
+    data class AddToVaultBlockedByLock(
+        val lockedEntries: List<FileEntry>,
+    ) : PreviewEvent
 
     data object OperationFailed : PreviewEvent
 }

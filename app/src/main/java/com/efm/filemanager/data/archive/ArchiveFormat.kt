@@ -5,7 +5,10 @@ package com.efm.filemanager.data.archive
  * read-only here -- there is no free, legal way to *write* a `.rar` file, only to read one (via
  * the open [junrar](https://github.com/junrar/junrar) library).
  */
-enum class ArchiveFormat(val extension: String, val canCompress: Boolean) {
+enum class ArchiveFormat(
+    val extension: String,
+    val canCompress: Boolean,
+) {
     ZIP("zip", canCompress = true),
     SEVEN_ZIP("7z", canCompress = true),
     RAR("rar", canCompress = false),

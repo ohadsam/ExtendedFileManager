@@ -25,7 +25,9 @@ sealed interface UpdateCheckResult {
         val apkFileName: String,
     ) : UpdateCheckResult
 
-    data class Error(val message: String) : UpdateCheckResult
+    data class Error(
+        val message: String,
+    ) : UpdateCheckResult
 }
 
 /**

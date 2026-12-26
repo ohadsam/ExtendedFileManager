@@ -31,6 +31,11 @@ internal fun showBiometricPrompt(
             ) = onError(errString.toString())
         }
     val prompt = BiometricPrompt(activity, ContextCompat.getMainExecutor(activity), callback)
-    val info = BiometricPrompt.PromptInfo.Builder().setTitle(title).setNegativeButtonText(negativeButtonText).build()
+    val info =
+        BiometricPrompt.PromptInfo
+            .Builder()
+            .setTitle(title)
+            .setNegativeButtonText(negativeButtonText)
+            .build()
     prompt.authenticate(info)
 }

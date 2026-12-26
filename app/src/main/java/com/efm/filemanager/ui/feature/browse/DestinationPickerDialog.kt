@@ -61,14 +61,17 @@ fun DestinationPickerDialog(
             PickerBreadcrumbBar(breadcrumbs = content.breadcrumbs, onCrumbClick = actions.onNavigateToBreadcrumb)
             Box(modifier = Modifier.weight(1f)) {
                 when {
-                    content.isLoading && content.folders.isEmpty() ->
+                    content.isLoading && content.folders.isEmpty() -> {
                         CircularProgressIndicator(modifier = Modifier.padding(32.dp))
-                    else ->
+                    }
+
+                    else -> {
                         LazyColumn(modifier = Modifier.fillMaxSize()) {
                             items(content.folders, key = { it.uri.toString() }) { folder ->
                                 PickerFolderRow(folder = folder, onClick = { actions.onNavigateInto(folder) })
                             }
                         }
+                    }
                 }
             }
             Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth().padding(12.dp)) {

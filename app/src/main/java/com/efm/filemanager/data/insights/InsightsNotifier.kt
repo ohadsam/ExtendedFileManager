@@ -45,7 +45,8 @@ class InsightsNotifier
             }
             ensureChannel()
             val notification =
-                NotificationCompat.Builder(context, INSIGHTS_NOTIFICATION_CHANNEL_ID)
+                NotificationCompat
+                    .Builder(context, INSIGHTS_NOTIFICATION_CHANNEL_ID)
                     .setSmallIcon(R.drawable.ic_launcher_foreground)
                     .setContentTitle(context.getString(R.string.insights_notification_title))
                     .setContentText(context.getString(R.string.insights_notification_body, foundCount))
