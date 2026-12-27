@@ -54,6 +54,7 @@ internal fun buildSelectionActions(
     SelectionBarActions(
         onClose = { selectedUris.clear() },
         onRename = { onDialogRequested(BrowseDialog.RENAME) },
+        onBatchRename = { onDialogRequested(BrowseDialog.BATCH_RENAME) },
         onMove = {
             viewModel.picker.openMovePicker(selectedEntries)
             selectedUris.clear()
@@ -205,6 +206,15 @@ private fun SelectionMoreMenu(
                 onClick = {
                     onDismiss()
                     state.actions.onShowDetails()
+                },
+            )
+        }
+        if (state.selectedCount > 1) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.batch_rename_title)) },
+                onClick = {
+                    onDismiss()
+                    state.actions.onBatchRename()
                 },
             )
         }

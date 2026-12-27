@@ -128,6 +128,15 @@
     <string name="logs_filter_warn">Warnings and above</string>
     <string name="logs_filter_error">Errors only</string>
 
+    <string name="nav_trash">Trash</string>
+    <string name="trash_empty_state">Trash is empty</string>
+    <string name="trash_restore_action">Restore</string>
+    <string name="trash_delete_forever_action">Delete forever</string>
+    <string name="trash_delete_forever_confirm_title">Delete forever?</string>
+    <string name="trash_delete_forever_confirm_message">Permanently delete \"%s\"? This can\'t be undone.</string>
+    <string name="trash_empty_all_action">Empty trash</string>
+    <string name="trash_empty_all_confirm_message">Permanently delete all %d item(s) in the trash? This can\'t be undone.</string>
+
     <string name="nav_audit">Audit log</string>
     <string name="audit_section">Audit log</string>
     <string name="audit_subtitle">View every file operation this app has made</string>
@@ -164,6 +173,10 @@
 
     <string name="rename_title">Rename</string>
     <string name="rename_confirm">Rename</string>
+
+    <string name="batch_rename_title">Batch rename</string>
+    <string name="batch_rename_find_label">Find</string>
+    <string name="batch_rename_replace_label">Replace with</string>
 
     <string name="delete_confirm_title">Delete?</string>
     <string name="delete_confirm_message">Delete %d item(s)? You can undo this right after.</string>

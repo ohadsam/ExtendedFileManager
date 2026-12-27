@@ -48,6 +48,7 @@ import com.efm.filemanager.ui.feature.settings.SettingsScreen
 import com.efm.filemanager.ui.feature.statistics.StatisticsNavActions
 import com.efm.filemanager.ui.feature.statistics.StatisticsScreen
 import com.efm.filemanager.ui.feature.tags.ManageTagsScreen
+import com.efm.filemanager.ui.feature.trash.TrashScreen
 import com.efm.filemanager.ui.feature.vault.VaultScreen
 import com.efm.filemanager.ui.feature.whatsnew.WhatsNewDialog
 import com.efm.filemanager.ui.feature.whatsnew.WhatsNewViewModel
@@ -226,6 +227,9 @@ private fun NavGraphBuilder.efmDrawerDestinations(
     }
     composable(EfmDestination.Vault.route) {
         VaultScreen(onOpenDrawer = { scope.launch { drawerState.open() } })
+    }
+    composable(EfmDestination.Trash.route) {
+        TrashScreen(onOpenDrawer = { scope.launch { drawerState.open() } })
     }
     composable(EfmDestination.Logs.route) {
         LogsScreen(onOpenDrawer = { scope.launch { drawerState.open() } })
