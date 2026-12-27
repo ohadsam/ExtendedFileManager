@@ -25,10 +25,13 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.FileCopy
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.UnfoldLess
 import androidx.compose.material.icons.filled.UnfoldMore
 import androidx.compose.material3.CircularProgressIndicator
@@ -53,6 +56,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -333,6 +337,20 @@ private fun DashboardWidgetRow(
         DashboardWidgetType.LOW_STORAGE -> {
             LowStorageCard(uiState.freeStorageBytes, config.size, onClick = navActions.onOpenStatistics)
         }
+
+        DashboardWidgetType.QUICK_ACTIONS -> {
+            QuickActionsCard(config.size, navActions)
+        }
+
+        DashboardWidgetType.VAULT_STATUS -> {
+            VaultStatusCard(
+                uiState.vaultIsConfigured,
+                uiState.vaultIsUnlocked,
+                uiState.vaultItemCount,
+                config.size,
+                onClick = navActions.onOpenVault,
+            )
+        }
     }
 }
 
@@ -455,6 +473,76 @@ private fun LowStorageCard(
         if (size == DashboardWidgetSize.DETAILED) {
             Text(
                 stringResource(R.string.dashboard_low_storage_free_detail, formatFileSize(freeBytes)),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/**
+ * No single tap-through destination -- each action navigates somewhere different -- so this
+ * deliberately doesn't reuse [DashboardCard]'s whole-card-clickable+chevron shape the way every
+ * other widget does; a nested clickable card around individually-clickable buttons would just be
+ * confusing. COMPACT drops the labels, same spirit as every other widget's COMPACT trim.
+ */
+@Composable
+private fun QuickActionsCard(
+    size: DashboardWidgetSize,
+    navActions: DashboardNavActions,
+) {
+    ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(stringResource(R.string.dashboard_quick_actions_title), style = MaterialTheme.typography.titleMedium)
+            Row(modifier = Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+                QuickAction(Icons.Filled.FileCopy, stringResource(R.string.nav_duplicates), size, navActions.onOpenDuplicates)
+                QuickAction(Icons.Filled.Security, stringResource(R.string.nav_vault), size, navActions.onOpenVault)
+                QuickAction(Icons.Filled.Search, stringResource(R.string.search_icon), size, navActions.onOpenSearch)
+                QuickAction(Icons.Filled.Star, stringResource(R.string.nav_favorites), size, navActions.onOpenFavorites)
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuickAction(
+    icon: ImageVector,
+    label: String,
+    size: DashboardWidgetSize,
+    onClick: () -> Unit,
+) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable(onClick = onClick).padding(8.dp)) {
+        Icon(icon, contentDescription = if (size == DashboardWidgetSize.COMPACT) label else null)
+        if (size == DashboardWidgetSize.DETAILED) {
+            Text(label, style = MaterialTheme.typography.labelSmall)
+        }
+    }
+}
+
+/**
+ * Item count only -- vault contents stay unread without unlocking, same as
+ * [com.efm.filemanager.data.vault.VaultRepository.observeEntries]'s own Room-metadata-only guarantee.
+ */
+@Composable
+private fun VaultStatusCard(
+    isConfigured: Boolean,
+    isUnlocked: Boolean,
+    itemCount: Int,
+    size: DashboardWidgetSize,
+    onClick: () -> Unit,
+) {
+    DashboardCard(title = stringResource(R.string.nav_vault), onClick = onClick) {
+        if (!isConfigured) {
+            Text(stringResource(R.string.dashboard_vault_not_set_up), style = MaterialTheme.typography.bodyMedium)
+            return@DashboardCard
+        }
+        Text(
+            stringResource(if (isUnlocked) R.string.dashboard_vault_unlocked else R.string.dashboard_vault_locked),
+            style = MaterialTheme.typography.headlineSmall,
+        )
+        if (size == DashboardWidgetSize.DETAILED) {
+            Text(
+                stringResource(R.string.dashboard_vault_item_count, itemCount),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

@@ -29,4 +29,8 @@ data class DashboardUiState(
     val freeStorageBytes: Long = 0L,
     /** True once [freeStorageBytes] drops below the user's threshold -- the low-storage card's own automatic show/hide signal. */
     val isLowStorage: Boolean = false,
+    /** Vault item count -- metadata only, read without ever unlocking the vault's encrypted contents. */
+    val vaultItemCount: Int = 0,
+    val vaultIsUnlocked: Boolean = false,
+    val vaultIsConfigured: Boolean = false,
 )

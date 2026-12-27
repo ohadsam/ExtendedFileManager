@@ -12,6 +12,8 @@ internal fun DashboardWidgetType.titleRes(): Int =
         DashboardWidgetType.INSIGHTS -> R.string.statistics_advisor_title
         DashboardWidgetType.FAVORITES -> R.string.dashboard_favorites_title
         DashboardWidgetType.LOW_STORAGE -> R.string.dashboard_low_storage_title
+        DashboardWidgetType.QUICK_ACTIONS -> R.string.dashboard_quick_actions_title
+        DashboardWidgetType.VAULT_STATUS -> R.string.nav_vault
     }
 
 internal fun DashboardTemplate.labelRes(): Int =

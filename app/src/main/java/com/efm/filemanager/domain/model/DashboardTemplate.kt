@@ -32,11 +32,15 @@ enum class DashboardTemplate(
             DashboardTemplateWidget(DashboardWidgetType.INSIGHTS, isEnabled = true, size = DashboardWidgetSize.DETAILED),
             DashboardTemplateWidget(DashboardWidgetType.STORAGE_SUMMARY, isEnabled = true, size = DashboardWidgetSize.COMPACT),
             DashboardTemplateWidget(DashboardWidgetType.FAVORITES, isEnabled = false, size = DashboardWidgetSize.COMPACT),
+            DashboardTemplateWidget(DashboardWidgetType.QUICK_ACTIONS, isEnabled = false, size = DashboardWidgetSize.COMPACT),
+            DashboardTemplateWidget(DashboardWidgetType.VAULT_STATUS, isEnabled = false, size = DashboardWidgetSize.COMPACT),
         ),
     ),
     QUICK_ACCESS(
         listOf(
+            DashboardTemplateWidget(DashboardWidgetType.QUICK_ACTIONS, isEnabled = true, size = DashboardWidgetSize.DETAILED),
             DashboardTemplateWidget(DashboardWidgetType.FAVORITES, isEnabled = true, size = DashboardWidgetSize.DETAILED),
+            DashboardTemplateWidget(DashboardWidgetType.VAULT_STATUS, isEnabled = true, size = DashboardWidgetSize.COMPACT),
             DashboardTemplateWidget(DashboardWidgetType.STORAGE_SUMMARY, isEnabled = true, size = DashboardWidgetSize.COMPACT),
             DashboardTemplateWidget(DashboardWidgetType.LOW_STORAGE, isEnabled = true, size = DashboardWidgetSize.COMPACT),
             DashboardTemplateWidget(DashboardWidgetType.DUPLICATES, isEnabled = false, size = DashboardWidgetSize.COMPACT),
@@ -50,6 +54,8 @@ enum class DashboardTemplate(
             DashboardTemplateWidget(DashboardWidgetType.DUPLICATES, isEnabled = false, size = DashboardWidgetSize.COMPACT),
             DashboardTemplateWidget(DashboardWidgetType.INSIGHTS, isEnabled = false, size = DashboardWidgetSize.COMPACT),
             DashboardTemplateWidget(DashboardWidgetType.FAVORITES, isEnabled = false, size = DashboardWidgetSize.COMPACT),
+            DashboardTemplateWidget(DashboardWidgetType.QUICK_ACTIONS, isEnabled = false, size = DashboardWidgetSize.COMPACT),
+            DashboardTemplateWidget(DashboardWidgetType.VAULT_STATUS, isEnabled = false, size = DashboardWidgetSize.COMPACT),
         ),
     ),
 }

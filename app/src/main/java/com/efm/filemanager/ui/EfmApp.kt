@@ -266,6 +266,7 @@ private fun dashboardNavActions(navController: NavHostController): DashboardNavA
         onOpenInsights = { navController.navigate(EfmDestination.Insights.route) },
         onOpenFavorites = { navController.navigate(EfmDestination.Favorites.route) },
         onOpenSearch = { navController.navigate(SEARCH_ROUTE) },
+        onOpenVault = { navController.navigate(EfmDestination.Vault.route) },
     )
 
 // Both extracted so efmDrawerDestinations() stays under detekt's LongMethod threshold.

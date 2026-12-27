@@ -419,6 +419,11 @@
     <string name="dashboard_low_storage_free_detail">%s free</string>
     <string name="dashboard_settings_section">Dashboard</string>
     <string name="dashboard_settings_info_body">Controls when the Dashboard\'s low-storage widget surfaces itself.</string>
+    <string name="dashboard_quick_actions_title">Quick actions</string>
+    <string name="dashboard_vault_locked">Locked</string>
+    <string name="dashboard_vault_unlocked">Unlocked</string>
+    <string name="dashboard_vault_not_set_up">Tap to set up the Vault</string>
+    <string name="dashboard_vault_item_count">%d items</string>
     <string name="dashboard_settings_threshold_mb">Warn below %d MB free</string>
     <string name="dashboard_import_layout_action">Import layout…</string>
     <string name="dashboard_export_layout_action">Export</string>
