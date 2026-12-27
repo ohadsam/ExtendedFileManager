@@ -26,6 +26,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.efm.filemanager.R
 import com.efm.filemanager.data.local.LogEntryEntity
+import com.efm.filemanager.domain.model.DatePreset
 import com.efm.filemanager.ui.components.EmptyState
 
 private const val LOGS_EXPORT_FILE_NAME = "efm_logs.txt"
@@ -37,7 +38,9 @@ fun LogsScreen(
 ) {
     val entries by viewModel.entries.collectAsStateWithLifecycle()
     val hasEntries by viewModel.hasEntries.collectAsStateWithLifecycle()
-    val priorityFilter by viewModel.priorityFilter.collectAsStateWithLifecycle()
+    val filterSelection by viewModel.filterSelection.collectAsStateWithLifecycle()
+    val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
+    var isSearchActive by remember { mutableStateOf(false) }
     var showClearConfirm by remember { mutableStateOf(false) }
     val exportLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
@@ -47,11 +50,22 @@ fun LogsScreen(
     Scaffold(
         topBar = {
             LogsTopBar(
-                state = LogsTopBarState(hasEntries = hasEntries, priorityFilter = priorityFilter),
+                state =
+                    LogsTopBarState(
+                        hasEntries = hasEntries,
+                        filterSelection = filterSelection,
+                        isSearchActive = isSearchActive,
+                        searchQuery = searchQuery,
+                    ),
                 actions =
                     LogsTopBarActions(
                         onOpenDrawer = onOpenDrawer,
-                        onSelectFilter = viewModel::setPriorityFilter,
+                        onSelectFilter = viewModel::setFilterSelection,
+                        onToggleSearch = {
+                            isSearchActive = !isSearchActive
+                            if (!isSearchActive) viewModel.setSearchQuery("")
+                        },
+                        onSearchQueryChange = viewModel::setSearchQuery,
                         onClearRequested = { showClearConfirm = true },
                         onExportRequested = { exportLauncher.launch(LOGS_EXPORT_FILE_NAME) },
                     ),
@@ -59,7 +73,11 @@ fun LogsScreen(
         },
     ) { innerPadding ->
         if (entries.isEmpty()) {
-            LogsEmptyState(isFiltered = priorityFilter != LogPriorityFilter.ALL, modifier = Modifier.padding(innerPadding))
+            val isFiltered =
+                filterSelection.priority != LogPriorityFilter.ALL ||
+                    filterSelection.dateRange != DatePreset.ANY ||
+                    searchQuery.isNotBlank()
+            LogsEmptyState(isFiltered = isFiltered, modifier = Modifier.padding(innerPadding))
         } else {
             LazyColumn(modifier = Modifier.padding(innerPadding)) {
                 items(entries, key = { it.id }) { entry -> LogEntryRow(entry) }

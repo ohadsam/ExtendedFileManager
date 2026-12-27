@@ -6,9 +6,11 @@ import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -20,12 +22,16 @@ import com.efm.filemanager.R
 
 internal data class LogsTopBarState(
     val hasEntries: Boolean,
-    val priorityFilter: LogPriorityFilter,
+    val filterSelection: LogsFilterSelection,
+    val isSearchActive: Boolean,
+    val searchQuery: String,
 )
 
 internal data class LogsTopBarActions(
     val onOpenDrawer: () -> Unit,
-    val onSelectFilter: (LogPriorityFilter) -> Unit,
+    val onSelectFilter: (LogsFilterSelection) -> Unit,
+    val onToggleSearch: () -> Unit,
+    val onSearchQueryChange: (String) -> Unit,
     val onClearRequested: () -> Unit,
     val onExportRequested: () -> Unit,
 )
@@ -41,7 +47,18 @@ internal fun LogsTopBar(
                 Icon(Icons.Filled.Menu, contentDescription = stringResource(R.string.nav_drawer_open))
             }
         },
-        title = { Text(stringResource(R.string.nav_logs)) },
+        title = {
+            if (state.isSearchActive) {
+                TextField(
+                    value = state.searchQuery,
+                    onValueChange = actions.onSearchQueryChange,
+                    placeholder = { Text(stringResource(R.string.search_hint)) },
+                    singleLine = true,
+                )
+            } else {
+                Text(stringResource(R.string.nav_logs))
+            }
+        },
         actions = { if (state.hasEntries) LogsTopBarEntryActions(state, actions) },
     )
 }
@@ -52,13 +69,19 @@ private fun LogsTopBarEntryActions(
     actions: LogsTopBarActions,
 ) {
     var filterMenuExpanded by remember { mutableStateOf(false) }
+    IconButton(onClick = actions.onToggleSearch) {
+        Icon(
+            Icons.Filled.Search,
+            contentDescription = stringResource(if (state.isSearchActive) R.string.close else R.string.search_icon),
+        )
+    }
     Box {
         IconButton(onClick = { filterMenuExpanded = true }) {
             Icon(Icons.Filled.FilterList, contentDescription = stringResource(R.string.logs_filter_menu))
         }
         LogsFilterMenu(
             expanded = filterMenuExpanded,
-            selected = state.priorityFilter,
+            selected = state.filterSelection,
             onSelect = actions.onSelectFilter,
             onDismiss = { filterMenuExpanded = false },
         )

@@ -128,6 +128,7 @@
     <string name="logs_clear_confirm_message">למחוק לצמיתות כל רשומת יומן? לא ניתן לבטל פעולה זו.</string>
     <string name="logs_clear_confirm_button">נקה</string>
     <string name="logs_filter_menu">סינון יומנים</string>
+    <string name="filter_section_priority">עדיפות</string>
     <string name="logs_filter_all">הכול</string>
     <string name="logs_filter_info">מידע ומעלה</string>
     <string name="logs_filter_warn">אזהרות ומעלה</string>
@@ -152,6 +153,9 @@
     <string name="audit_filter_menu">סינון יומן ביקורת</string>
     <string name="audit_filter_all">הכול</string>
     <string name="audit_filter_failed_only">כשלונות בלבד</string>
+    <string name="filter_section_when">מתי</string>
+    <string name="audit_filter_section_action">פעולה</string>
+    <string name="audit_action_all">כל הפעולות</string>
     <string name="audit_export_action">ייצוא</string>
     <string name="audit_action_create_folder">יצירת תיקייה</string>
     <string name="audit_action_create_file">יצירת קובץ</string>
