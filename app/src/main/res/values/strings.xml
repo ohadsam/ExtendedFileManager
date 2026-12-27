@@ -128,6 +128,7 @@
     <string name="logs_clear_confirm_message">Permanently delete every log entry? This can\'t be undone.</string>
     <string name="logs_clear_confirm_button">Clear</string>
     <string name="logs_filter_menu">Filter logs</string>
+    <string name="filter_section_priority">Priority</string>
     <string name="logs_filter_all">All</string>
     <string name="logs_filter_info">Info and above</string>
     <string name="logs_filter_warn">Warnings and above</string>
@@ -152,6 +153,9 @@
     <string name="audit_filter_menu">Filter audit log</string>
     <string name="audit_filter_all">All</string>
     <string name="audit_filter_failed_only">Failed only</string>
+    <string name="filter_section_when">When</string>
+    <string name="audit_filter_section_action">Action</string>
+    <string name="audit_action_all">All actions</string>
     <string name="audit_export_action">Export</string>
     <string name="audit_action_create_folder">Created folder</string>
     <string name="audit_action_create_file">Created file</string>

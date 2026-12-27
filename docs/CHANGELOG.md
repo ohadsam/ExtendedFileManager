@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.44.0 (2026-12-27)
+
+- Audit: the filter menu now also filters by date range (Today / Last 7
+  days / Last 30 days / Older than 30 days, the same presets Browse and
+  Search already use) and by a specific action type (create, rename,
+  delete, move, copy, add/export/remove from Vault), alongside the
+  existing all/failed-only status filter.
+- Logs: added a search box (filters by message or tag text) and a date
+  range filter, alongside the existing priority filter.
+
 ## v0.43.0 (2026-12-27)
 
 - Settings: added a search box at the top of the screen that hides any

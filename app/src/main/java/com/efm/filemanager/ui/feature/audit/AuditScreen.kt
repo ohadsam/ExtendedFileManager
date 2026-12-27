@@ -27,6 +27,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.efm.filemanager.R
 import com.efm.filemanager.data.audit.AuditAction
 import com.efm.filemanager.data.audit.AuditEventEntity
+import com.efm.filemanager.domain.model.DatePreset
 import com.efm.filemanager.ui.components.EmptyState
 
 private const val AUDIT_EXPORT_FILE_NAME = "efm_audit_log.txt"
@@ -39,7 +40,7 @@ fun AuditScreen(
     val context = LocalContext.current
     val entries by viewModel.entries.collectAsStateWithLifecycle()
     val hasEntries by viewModel.hasEntries.collectAsStateWithLifecycle()
-    val filter by viewModel.filter.collectAsStateWithLifecycle()
+    val filterSelection by viewModel.filterSelection.collectAsStateWithLifecycle()
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
     val tamperedEntry by viewModel.tamperedEntry.collectAsStateWithLifecycle()
     var isSearchActive by remember { mutableStateOf(false) }
@@ -54,14 +55,14 @@ fun AuditScreen(
                 state =
                     AuditTopBarState(
                         hasEntries = hasEntries,
-                        filter = filter,
+                        filterSelection = filterSelection,
                         isSearchActive = isSearchActive,
                         searchQuery = searchQuery,
                     ),
                 actions =
                     AuditTopBarActions(
                         onOpenDrawer = onOpenDrawer,
-                        onSelectFilter = viewModel::setFilter,
+                        onSelectFilter = viewModel::setFilterSelection,
                         onToggleSearch = {
                             isSearchActive = !isSearchActive
                             if (!isSearchActive) viewModel.setSearchQuery("")
@@ -77,7 +78,7 @@ fun AuditScreen(
                 AuditTamperWarning()
             }
             if (entries.isEmpty()) {
-                val isFiltered = filter != AuditFilter.ALL || searchQuery.isNotBlank()
+                val isFiltered = filterSelection != AuditFilterSelection(AuditFilter.ALL, DatePreset.ANY, null) || searchQuery.isNotBlank()
                 AuditEmptyState(isFiltered = isFiltered, modifier = Modifier.fillMaxWidth())
             } else {
                 LazyColumn {

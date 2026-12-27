@@ -21,14 +21,14 @@ import com.efm.filemanager.R
 
 internal data class AuditTopBarState(
     val hasEntries: Boolean,
-    val filter: AuditFilter,
+    val filterSelection: AuditFilterSelection,
     val isSearchActive: Boolean,
     val searchQuery: String,
 )
 
 internal data class AuditTopBarActions(
     val onOpenDrawer: () -> Unit,
-    val onSelectFilter: (AuditFilter) -> Unit,
+    val onSelectFilter: (AuditFilterSelection) -> Unit,
     val onToggleSearch: () -> Unit,
     val onSearchQueryChange: (String) -> Unit,
     val onExportRequested: () -> Unit,
@@ -79,7 +79,7 @@ private fun AuditTopBarEntryActions(
         }
         AuditFilterMenu(
             expanded = filterMenuExpanded,
-            selected = state.filter,
+            selected = state.filterSelection,
             onSelect = actions.onSelectFilter,
             onDismiss = { filterMenuExpanded = false },
         )

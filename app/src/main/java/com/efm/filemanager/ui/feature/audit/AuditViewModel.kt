@@ -3,9 +3,12 @@ package com.efm.filemanager.ui.feature.audit
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.efm.filemanager.data.audit.AuditAction
 import com.efm.filemanager.data.audit.AuditEventEntity
 import com.efm.filemanager.data.audit.AuditHashChain
 import com.efm.filemanager.data.audit.AuditRepository
+import com.efm.filemanager.domain.model.DatePreset
+import com.efm.filemanager.domain.model.matches
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -26,18 +29,34 @@ class AuditViewModel
         private val auditRepository: AuditRepository,
     ) : ViewModel() {
         private val allEntries = auditRepository.observeAll()
-        private val _filter = MutableStateFlow(AuditFilter.ALL)
-        val filter: StateFlow<AuditFilter> = _filter.asStateFlow()
+        private val statusFilter = MutableStateFlow(AuditFilter.ALL)
+        private val dateRangeFilter = MutableStateFlow(DatePreset.ANY)
+        private val actionFilter = MutableStateFlow<AuditAction?>(null)
         private val _searchQuery = MutableStateFlow("")
         val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
 
+        internal val filterSelection: StateFlow<AuditFilterSelection> =
+            combine(
+                statusFilter,
+                dateRangeFilter,
+                actionFilter,
+            ) { status, dateRange, action -> AuditFilterSelection(status, dateRange, action) }
+                .stateIn(
+                    viewModelScope,
+                    SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+                    AuditFilterSelection(AuditFilter.ALL, DatePreset.ANY, null),
+                )
+
         val entries: StateFlow<List<AuditEventEntity>> =
-            combine(allEntries, _filter, _searchQuery) { all, filter, query ->
-                val byFilter = if (filter == AuditFilter.FAILED_ONLY) all.filter { !it.success } else all
-                if (query.isBlank()) byFilter else byFilter.filter { it.targetName.contains(query, ignoreCase = true) }
+            combine(allEntries, statusFilter, dateRangeFilter, actionFilter, _searchQuery) { all, status, dateRange, action, query ->
+                all
+                    .filter { status != AuditFilter.FAILED_ONLY || !it.success }
+                    .filter { dateRange.matches(it.timestamp) }
+                    .filter { action == null || it.action == action.name }
+                    .filter { query.isBlank() || it.targetName.contains(query, ignoreCase = true) }
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
 
-        /** Independent of [filter], so the filter menu doesn't disappear just because it happens to match nothing right now. */
+        /** Independent of [filterSelection], so the filter menu doesn't disappear just because it happens to match nothing right now. */
         val hasEntries: StateFlow<Boolean> =
             allEntries.map { it.isNotEmpty() }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), false)
 
@@ -47,8 +66,10 @@ class AuditViewModel
                 .map { AuditHashChain.findFirstBrokenLink(it) }
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
-        fun setFilter(filter: AuditFilter) {
-            _filter.value = filter
+        internal fun setFilterSelection(selection: AuditFilterSelection) {
+            statusFilter.value = selection.status
+            dateRangeFilter.value = selection.dateRange
+            actionFilter.value = selection.action
         }
 
         fun setSearchQuery(query: String) {
