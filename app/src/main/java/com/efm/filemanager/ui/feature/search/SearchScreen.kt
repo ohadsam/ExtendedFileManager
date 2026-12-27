@@ -5,12 +5,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Sort
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -26,6 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -38,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -53,10 +58,12 @@ import com.efm.filemanager.ui.components.ConfirmDangerousActionDialog
 import com.efm.filemanager.ui.components.FavoriteCollectionPickerDialog
 import com.efm.filemanager.ui.components.FileEntryActions
 import com.efm.filemanager.ui.components.GroupedFileList
+import com.efm.filemanager.ui.components.LocalFileRowHighlightQuery
 import com.efm.filemanager.ui.components.MetadataMenuItems
 import com.efm.filemanager.ui.components.MetadataQuickActions
 import com.efm.filemanager.ui.components.ShareLauncher
 import com.efm.filemanager.ui.components.TagPickerDialog
+import com.efm.filemanager.ui.components.TextInputDialog
 import com.efm.filemanager.ui.components.query.FilterMenu
 import com.efm.filemanager.ui.components.query.SortGroupMenu
 import com.efm.filemanager.ui.feature.filedetails.FileDetailsSheet
@@ -68,6 +75,7 @@ private class SearchUiFlags {
     var detailsVisible by mutableStateOf(false)
     var collectionPickerVisible by mutableStateOf(false)
     var addToVaultConfirmVisible by mutableStateOf(false)
+    var saveSearchDialogVisible by mutableStateOf(false)
     var shareEntries by mutableStateOf<List<FileEntry>?>(null)
 }
 
@@ -96,6 +104,11 @@ fun SearchScreen(
                     onQuerySpecChanged = viewModel::updateQuerySpec,
                     onNavigateBack = onNavigateBack,
                     tags = tags,
+                    actions =
+                        SearchTopBarActions(
+                            onCommitSearch = { viewModel.commitSearch() },
+                            onSaveSearch = { flags.saveSearchDialogVisible = true },
+                        ),
                 )
             } else {
                 SearchSelectionBar(selectedUris = selectedUris, uiState = uiState, viewModel = viewModel, flags = flags)
@@ -103,13 +116,25 @@ fun SearchScreen(
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
-        SearchBody(
-            modifier = Modifier.padding(innerPadding),
-            uiState = uiState,
-            groups = groups,
-            selectedUris = selectedUris,
-            onResultClick = { entry -> onSearchResultTapped(entry, selectedUris, viewModel, onOpenLocation, onOpenPreview) },
-        )
+        if (uiState.hasSearched) {
+            SearchBody(
+                modifier = Modifier.padding(innerPadding),
+                uiState = uiState,
+                groups = groups,
+                selectedUris = selectedUris,
+                onResultClick = { entry -> onSearchResultTapped(entry, selectedUris, viewModel, onOpenLocation, onOpenPreview) },
+            )
+        } else {
+            val savedSearches by viewModel.savedSearches.collectAsStateWithLifecycle()
+            val recentSearches by viewModel.recentSearches.collectAsStateWithLifecycle()
+            SearchSuggestionsBody(
+                modifier = Modifier.padding(innerPadding),
+                savedSearches = savedSearches,
+                recentSearches = recentSearches,
+                onApply = viewModel::applySearch,
+                onDeleteSavedSearch = viewModel::deleteSavedSearch,
+            )
+        }
     }
 
     SearchDialogsSection(
@@ -241,7 +266,26 @@ private fun SearchDialogsSection(
         )
     }
 
+    SearchSaveSearchDialog(flags = flags, viewModel = viewModel)
     SearchShareCase(flags = flags, selectedUris = selectedUris)
+}
+
+/** Extracted from [SearchDialogsSection] to stay under detekt's `LongMethod` threshold. */
+@Composable
+private fun SearchSaveSearchDialog(
+    flags: SearchUiFlags,
+    viewModel: SearchViewModel,
+) {
+    if (!flags.saveSearchDialogVisible) return
+    TextInputDialog(
+        title = stringResource(R.string.search_save_dialog_title),
+        confirmLabel = stringResource(R.string.create_entry_confirm),
+        onConfirm = { name ->
+            viewModel.saveCurrentSearch(name)
+            flags.saveSearchDialogVisible = false
+        },
+        onDismiss = { flags.saveSearchDialogVisible = false },
+    )
 }
 
 /** Extracted from [SearchDialogsSection] to stay under detekt's `LongMethod` threshold. */
@@ -299,12 +343,19 @@ private fun toggleSelection(
     if (selected.contains(uri)) selected.remove(uri) else selected.add(uri)
 }
 
+/** [SearchTopBar]'s own bundled callbacks -- kept out of its parameter list to stay under detekt's `LongParameterList`. */
+private data class SearchTopBarActions(
+    val onCommitSearch: () -> Unit,
+    val onSaveSearch: () -> Unit,
+)
+
 @Composable
 private fun SearchTopBar(
     querySpec: QuerySpec,
     onQuerySpecChanged: (QuerySpec) -> Unit,
     onNavigateBack: () -> Unit,
     tags: List<FileTag>,
+    actions: SearchTopBarActions,
 ) {
     var sortMenuExpanded by remember { mutableStateOf(false) }
     var filterMenuExpanded by remember { mutableStateOf(false) }
@@ -321,9 +372,16 @@ private fun SearchTopBar(
                 onValueChange = { text -> onQuerySpecChanged(querySpec.copy(freeText = text)) },
                 placeholder = { Text(stringResource(R.string.search_hint)) },
                 singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { actions.onCommitSearch() }),
             )
         },
         actions = {
+            if (querySpec.freeText.isNotBlank()) {
+                IconButton(onClick = actions.onSaveSearch) {
+                    Icon(Icons.Filled.Save, contentDescription = stringResource(R.string.search_save_action))
+                }
+            }
             Box {
                 IconButton(onClick = { filterMenuExpanded = true }) {
                     Icon(Icons.Filled.FilterList, contentDescription = stringResource(R.string.filter_menu))
@@ -448,28 +506,26 @@ private fun SearchBody(
             SearchMessageState(modifier, R.string.search_indexing, showSpinner = true)
         }
 
-        !uiState.hasSearched -> {
-            SearchMessageState(modifier, R.string.search_empty_prompt)
-        }
-
         groups.sumOf { it.files.size } == 0 -> {
             SearchMessageState(modifier, R.string.search_no_results)
         }
 
         else -> {
-            GroupedFileList(
-                modifier = modifier,
-                groups = groups,
-                selectedUris = selectedUris,
-                viewMode = uiState.viewMode,
-                actions = FileEntryActions(onResultClick, { entry -> toggleSelection(selectedUris, entry.uri) }),
-            )
+            CompositionLocalProvider(LocalFileRowHighlightQuery provides uiState.querySpec.freeText) {
+                GroupedFileList(
+                    modifier = modifier,
+                    groups = groups,
+                    selectedUris = selectedUris,
+                    viewMode = uiState.viewMode,
+                    actions = FileEntryActions(onResultClick, { entry -> toggleSelection(selectedUris, entry.uri) }),
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun SearchMessageState(
+internal fun SearchMessageState(
     modifier: Modifier,
     messageRes: Int,
     showSpinner: Boolean = false,

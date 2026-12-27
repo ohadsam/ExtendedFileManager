@@ -78,6 +78,10 @@
     <string name="search_indexing">מאנדקס את הקבצים שלך…</string>
     <string name="search_empty_prompt">הקלד כדי לחפש בכל מה שהוענקה לך גישה אליו</string>
     <string name="search_no_results">לא נמצאו תוצאות</string>
+    <string name="search_saved_searches">חיפושים שמורים</string>
+    <string name="search_recent_searches">חיפושים אחרונים</string>
+    <string name="search_save_action">שמור חיפוש</string>
+    <string name="search_save_dialog_title">שמירת חיפוש</string>
 
     <string name="grant_access_title">הענקת גישה לתיקייה</string>
     <string name="grant_access_body">בחר תיקייה כדי לאפשר למנהל הקבצים המתקדם לעיין בה. תוכל להעניק גישה לתיקיות נוספות בהמשך.</string>

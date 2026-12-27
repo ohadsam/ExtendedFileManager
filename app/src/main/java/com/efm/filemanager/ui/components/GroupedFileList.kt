@@ -44,7 +44,12 @@ import kotlinx.coroutines.launch
 
 private val GRID_CELL_MIN_SIZE = 96.dp
 
-/** Renders [groups] in [viewMode] with a header per non-empty [GroupKey] -- shared by Browse and Search. */
+/**
+ * Renders [groups] in [viewMode] with a header per non-empty [GroupKey] -- shared by Browse and
+ * Search. Search additionally provides [LocalFileRowHighlightQuery] above its own call to this
+ * composable, so each row highlights the free-text query in its file name without this shared,
+ * already wide component taking on a parameter only one of its two callers ever sets.
+ */
 @Composable
 fun GroupedFileList(
     modifier: Modifier = Modifier,
