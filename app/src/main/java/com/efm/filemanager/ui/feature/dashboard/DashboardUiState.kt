@@ -11,6 +11,11 @@ data class DashboardUiState(
     val storageStats: StorageStats = StorageStats(),
     val duplicatesSummary: DuplicatesSummary = DuplicatesSummary(),
     val advisorFlaggedCount: Int = 0,
+    /**
+     * Daily total-bytes-used history, oldest first -- same source as `StatisticsScreen`'s own
+     * sparkline, just fed to the storage-summary widget's compact one.
+     */
+    val storageTrend: List<Long> = emptyList(),
     /** Top few favorites only -- this is a glance-and-go shortcut, not Phase 9's full Favorites screen. */
     val favoriteEntries: List<FileEntry> = emptyList(),
     /**

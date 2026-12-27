@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.34.0 (2026-12-27)
+
+- Dashboard: the storage-summary widget now shows a trend sparkline
+  (DETAILED size) backed by the same daily-snapshot history the
+  Statistics screen's own sparkline already uses -- no new data layer.
+- Dashboard: added a "Reset to default" entry to the layouts menu's
+  template list, restoring every widget to enabled/DETAILED/catalog
+  order in one tap.
+
 ## v0.33.0 (2026-12-26)
 
 - Added performance regression tests: hashing throughput on a large

@@ -403,6 +403,7 @@
     <string name="dashboard_size_make_compact">הפוך לקומפקטי</string>
     <string name="dashboard_size_make_detailed">הפוך למפורט</string>
     <string name="dashboard_layouts_action">פריסות לוח הבקרה</string>
+    <string name="dashboard_template_default">איפוס לברירת המחדל</string>
     <string name="dashboard_template_cleanup_focus">התמקדות בניקוי</string>
     <string name="dashboard_template_quick_access">גישה מהירה</string>
     <string name="dashboard_template_at_a_glance">מבט מהיר</string>
