@@ -17,6 +17,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -38,6 +39,7 @@ import com.efm.filemanager.ui.components.EmptyState
 import com.efm.filemanager.ui.components.EmptyStateAction
 import com.efm.filemanager.ui.components.FileEntryActions
 import com.efm.filemanager.ui.components.GroupedFileList
+import kotlinx.coroutines.launch
 
 @Composable
 fun BrowseScreen(
@@ -112,6 +114,7 @@ private fun BrowseScaffold(
     val uiState = inputs.uiState
     val navActions = inputs.navActions
     val viewModel = inputs.viewModel
+    val scope = rememberCoroutineScope()
     val activeUploads by viewModel.activeUploads.collectAsStateWithLifecycle()
     Scaffold(
         topBar = {
@@ -139,13 +142,23 @@ private fun BrowseScaffold(
             if (activeUploads.isNotEmpty()) {
                 UploadStatusBanner(uploads = activeUploads, onRetry = viewModel::retryUpload, onDismiss = viewModel::dismissUpload)
             }
-            BrowseBody(
-                uiState = uiState,
-                selectedUris = inputs.selectedUris,
-                modifier = Modifier.weight(1f),
-                onGrantClick = onGrantClick,
-                onEntryClick = { entry -> onFileEntryTapped(entry, inputs.selectedUris, viewModel, navActions.onOpenPreview) },
-            )
+            PullToRefreshBox(isRefreshing = uiState.isRefreshing, onRefresh = viewModel::refresh, modifier = Modifier.weight(1f)) {
+                BrowseBody(
+                    uiState = uiState,
+                    selectedUris = inputs.selectedUris,
+                    modifier = Modifier.fillMaxSize(),
+                    actions =
+                        BrowseBodyActions(
+                            onGrantClick = onGrantClick,
+                            onEntryClick = { entry -> onFileEntryTapped(entry, inputs.selectedUris, viewModel, navActions.onOpenPreview) },
+                            swipeActions =
+                                BrowseSwipeActions(
+                                    onFavorite = { entry -> scope.launch { viewModel.metadataActions.toggleFavorite(listOf(entry)) } },
+                                    onDelete = { entry -> viewModel.deleteEntries(listOf(entry)) },
+                                ),
+                        ),
+                )
+            }
         }
     }
 }
@@ -249,18 +262,29 @@ private fun toggleSelection(
     if (selected.contains(uri)) selected.remove(uri) else selected.add(uri)
 }
 
+private data class BrowseSwipeActions(
+    val onFavorite: (FileEntry) -> Unit,
+    val onDelete: (FileEntry) -> Unit,
+)
+
+/** Bundles all of [BrowseBody]'s callbacks so its own param count stays under detekt's `LongParameterList` threshold. */
+private data class BrowseBodyActions(
+    val onGrantClick: () -> Unit,
+    val onEntryClick: (FileEntry) -> Unit,
+    val swipeActions: BrowseSwipeActions,
+)
+
 @Composable
 private fun BrowseBody(
     uiState: BrowseUiState,
     selectedUris: SnapshotStateList<Uri>,
     modifier: Modifier = Modifier,
-    onGrantClick: () -> Unit,
-    onEntryClick: (FileEntry) -> Unit,
+    actions: BrowseBodyActions,
 ) {
     val groups = remember(uiState.files, uiState.querySpec) { uiState.querySpec.groupResult(uiState.files) }
     when {
         !uiState.hasAccess -> {
-            GrantAccessEmptyState(modifier = modifier, onGrantClick = onGrantClick)
+            GrantAccessEmptyState(modifier = modifier, onGrantClick = actions.onGrantClick)
         }
 
         uiState.isLoading && uiState.files.isEmpty() -> {
@@ -276,12 +300,19 @@ private fun BrowseBody(
         }
 
         else -> {
+            val inSelectionMode = selectedUris.isNotEmpty()
             GroupedFileList(
                 modifier = modifier,
                 groups = groups,
                 selectedUris = selectedUris,
                 viewMode = uiState.viewMode,
-                actions = FileEntryActions(onEntryClick, { entry -> toggleSelection(selectedUris, entry.uri) }),
+                actions =
+                    FileEntryActions(
+                        onClick = actions.onEntryClick,
+                        onLongClick = { entry -> toggleSelection(selectedUris, entry.uri) },
+                        onSwipeFavorite = actions.swipeActions.onFavorite.takeUnless { inSelectionMode },
+                        onSwipeDelete = actions.swipeActions.onDelete.takeUnless { inSelectionMode },
+                    ),
             )
         }
     }

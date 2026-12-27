@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.36.0 (2026-12-27)
+
+- Browse: list-view group headers now stick to the top while scrolling
+  past their section (List view only -- Compose's grid lazy layout has
+  no sticky-header API).
+- Browse: a tap-to-jump rail of the on-screen group headers appears
+  whenever a folder is grouped into more than one section (List view
+  only), abbreviated to each group's first letter.
+- Browse: image thumbnails show an animated shimmer placeholder while
+  loading instead of a blank box.
+- Browse: swipe a list row right to toggle favorite, left to delete
+  (disabled while in multi-select mode).
+- Browse: pull to refresh re-scans the current folder.
+
 ## v0.35.0 (2026-12-27)
 
 - Dashboard: two new widgets -- Quick actions (Duplicates/Vault/Search/
