@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.41.0 (2026-12-27)
+
+- Vault: added a search box (shown once the vault has entries) that
+  filters the entry list by name as you type.
+- Vault: added an idle auto-lock timer, configurable from the top
+  bar's overflow menu (Never / 1 / 5 / 15 / 30 minutes, default 5) --
+  independent of the whole-app App Lock's own background-triggered
+  re-lock. Resets on any touch while the Vault screen is open and
+  checks immediately whenever the app returns to the foreground.
+
 ## v0.40.0 (2026-12-27)
 
 - Preview: double-tap an image to zoom in/out (in addition to the

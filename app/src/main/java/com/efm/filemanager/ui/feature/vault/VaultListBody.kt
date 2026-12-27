@@ -17,11 +17,12 @@ import com.efm.filemanager.domain.model.VaultEntry
 internal fun VaultListBody(
     entries: List<VaultEntry>,
     selectedIds: SnapshotStateList<Long>,
+    isFiltered: Boolean,
     modifier: Modifier = Modifier,
 ) {
     if (entries.isEmpty()) {
         Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(stringResource(R.string.vault_empty))
+            Text(stringResource(if (isFiltered) R.string.vault_no_search_results else R.string.vault_empty))
         }
         return
     }
