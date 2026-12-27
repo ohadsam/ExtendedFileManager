@@ -18,7 +18,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -33,7 +32,9 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -64,12 +65,15 @@ fun SettingsScreen(
     val updateState by updateViewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
+    var searchQuery by remember { mutableStateOf("") }
     val installPermissionLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
             if (canInstallPackages(context)) updateViewModel.startDownload()
         }
+    val backupLaunchers = rememberBackupLaunchers(viewModel)
 
     LaunchedEffect(Unit) { viewModel.refreshPermissionsStatus() }
+    SettingsSnackbarEffect(viewModel, snackbarHostState)
 
     Scaffold(
         topBar = {
@@ -88,7 +92,15 @@ fun SettingsScreen(
             modifier = Modifier.padding(innerPadding),
             uiState = uiState,
             viewModel = viewModel,
-            actions = SettingsBodyActions(navActions, updateViewModel::checkForUpdate, snackbarHostState),
+            actions =
+                SettingsBodyActions(
+                    navActions = navActions,
+                    onCheckForUpdates = updateViewModel::checkForUpdate,
+                    snackbarHostState = snackbarHostState,
+                    onExportBackup = backupLaunchers.onExport,
+                    onImportBackup = backupLaunchers.onImport,
+                ),
+            search = SettingsSearchState(query = searchQuery, onQueryChange = { searchQuery = it }),
         )
     }
     UpdateCheckDialog(
@@ -113,6 +125,8 @@ private data class SettingsBodyActions(
     val navActions: SettingsNavActions,
     val onCheckForUpdates: () -> Unit,
     val snackbarHostState: SnackbarHostState,
+    val onExportBackup: () -> Unit,
+    val onImportBackup: () -> Unit,
 )
 
 @Composable
@@ -121,79 +135,96 @@ private fun SettingsBody(
     uiState: SettingsUiState,
     viewModel: SettingsViewModel,
     actions: SettingsBodyActions,
+    search: SettingsSearchState,
 ) {
     val context = LocalContext.current
+    val searchQuery = search.query
     Column(modifier = modifier.verticalScroll(rememberScrollState())) {
-        AppearanceSection(
-            uiState = uiState,
-            onAppearanceModeChange = viewModel::setAppearanceMode,
-            onDynamicColorChange = viewModel::setDynamicColorEnabled,
-        )
-        HorizontalDivider()
-        LanguageSection(
-            languageOption = viewModel.currentLanguageOption(),
-            onLanguageChange = viewModel::setLanguage,
-        )
-        HorizontalDivider()
-        PermissionsSection(
-            grantedFolderCount = uiState.grantedFolderCount,
-            onOpenSystemSettings = { openAppSystemSettings(context) },
-        )
-        HorizontalDivider()
-        DisplaySection(
-            viewMode = uiState.viewMode,
-            onViewModeChange = viewModel::setViewMode,
-        )
-        HorizontalDivider()
-        StorageAdvisorSettingsSection(
-            settings = uiState.advisorSettings,
-            callbacks =
-                AdvisorSettingsCallbacks(
-                    onMinSizeChange = viewModel::setAdvisorMinSizeMb,
-                    onUnusedMonthsChange = viewModel::setAdvisorUnusedMonths,
-                    onStagedReviewDaysChange = viewModel::setStagedReviewDays,
-                ),
-        )
-        HorizontalDivider()
-        DashboardSettingsSection(
-            settings = uiState.dashboardSettings,
-            onLowStorageThresholdChange = viewModel::setLowStorageThresholdMb,
-        )
-        HorizontalDivider()
-        InsightsSettingsSectionHost(
-            insightsSettings = uiState.insightsSettings,
-            onRunDailyInsightsChange = viewModel::setRunDailyInsights,
-            onNotifyMeEnabledChange = viewModel::setNotifyMeEnabled,
-        )
-        HorizontalDivider()
-        DuplicatesSettingsSection(
-            settings = uiState.duplicatesSettings,
-            onAutoScanEnabledChange = viewModel::setAutoDuplicateScanEnabled,
-        )
-        HorizontalDivider()
-        SettingsBodyTail(actions)
+        SettingsSearchField(query = searchQuery, onQueryChange = search.onQueryChange)
+        FilterableSection(stringResource(R.string.appearance_section), searchQuery) {
+            AppearanceSection(
+                uiState = uiState,
+                onAppearanceModeChange = viewModel::setAppearanceMode,
+                onDynamicColorChange = viewModel::setDynamicColorEnabled,
+            )
+        }
+        FilterableSection(stringResource(R.string.language_section), searchQuery) {
+            LanguageSection(languageOption = viewModel.currentLanguageOption(), onLanguageChange = viewModel::setLanguage)
+        }
+        FilterableSection(stringResource(R.string.permissions_section), searchQuery) {
+            PermissionsSection(
+                grantedFolderCount = uiState.grantedFolderCount,
+                onOpenSystemSettings = { openAppSystemSettings(context) },
+            )
+        }
+        FilterableSection(stringResource(R.string.display_section), searchQuery) {
+            DisplaySection(viewMode = uiState.viewMode, onViewModeChange = viewModel::setViewMode)
+        }
+        FilterableSection(stringResource(R.string.storage_advisor_settings_section), searchQuery) {
+            StorageAdvisorSettingsSection(
+                settings = uiState.advisorSettings,
+                callbacks =
+                    AdvisorSettingsCallbacks(
+                        onMinSizeChange = viewModel::setAdvisorMinSizeMb,
+                        onUnusedMonthsChange = viewModel::setAdvisorUnusedMonths,
+                        onStagedReviewDaysChange = viewModel::setStagedReviewDays,
+                    ),
+            )
+        }
+        FilterableSection(stringResource(R.string.dashboard_settings_section), searchQuery) {
+            DashboardSettingsSection(
+                settings = uiState.dashboardSettings,
+                onLowStorageThresholdChange = viewModel::setLowStorageThresholdMb,
+            )
+        }
+        FilterableSection(stringResource(R.string.insights_settings_section), searchQuery) {
+            InsightsSettingsSectionHost(
+                insightsSettings = uiState.insightsSettings,
+                onRunDailyInsightsChange = viewModel::setRunDailyInsights,
+                onNotifyMeEnabledChange = viewModel::setNotifyMeEnabled,
+            )
+        }
+        FilterableSection(stringResource(R.string.duplicates_settings_section), searchQuery) {
+            DuplicatesSettingsSection(
+                settings = uiState.duplicatesSettings,
+                onAutoScanEnabledChange = viewModel::setAutoDuplicateScanEnabled,
+            )
+        }
+        SettingsBodyTail(actions, searchQuery)
     }
 }
 
 // Extracted so SettingsBody() stays under detekt's LongMethod threshold -- same rationale
 // InsightsSettingsSectionHost() above already documents for its own split.
 @Composable
-private fun SettingsBodyTail(actions: SettingsBodyActions) {
+private fun SettingsBodyTail(
+    actions: SettingsBodyActions,
+    searchQuery: String,
+) {
     val context = LocalContext.current
-    AppLockSettingsSection(snackbarHostState = actions.snackbarHostState)
-    HorizontalDivider()
-    LogsSection(onOpenLogs = actions.navActions.onOpenLogs)
-    HorizontalDivider()
-    AuditSection(onOpenAudit = actions.navActions.onOpenAudit)
-    HorizontalDivider()
-    HelpSection(onOpenHelp = actions.navActions.onOpenHelp)
-    HorizontalDivider()
-    AboutSection(
-        appVersionName = currentAppVersionName(context),
-        onCheckForUpdates = actions.onCheckForUpdates,
-        onShareWhatsApp = { shareAppViaWhatsApp(context) },
-        onShareEmail = { shareAppViaEmail(context) },
-    )
+    FilterableSection(stringResource(R.string.app_lock_section), searchQuery) {
+        AppLockSettingsSection(snackbarHostState = actions.snackbarHostState)
+    }
+    FilterableSection(stringResource(R.string.logs_section), searchQuery) {
+        LogsSection(onOpenLogs = actions.navActions.onOpenLogs)
+    }
+    FilterableSection(stringResource(R.string.audit_section), searchQuery) {
+        AuditSection(onOpenAudit = actions.navActions.onOpenAudit)
+    }
+    FilterableSection(stringResource(R.string.help_section), searchQuery) {
+        HelpSection(onOpenHelp = actions.navActions.onOpenHelp)
+    }
+    FilterableSection(stringResource(R.string.backup_section), searchQuery) {
+        BackupSettingsSection(onExport = actions.onExportBackup, onImport = actions.onImportBackup)
+    }
+    FilterableSection(stringResource(R.string.about_section), searchQuery, showDividerAfter = false) {
+        AboutSection(
+            appVersionName = currentAppVersionName(context),
+            onCheckForUpdates = actions.onCheckForUpdates,
+            onShareWhatsApp = { shareAppViaWhatsApp(context) },
+            onShareEmail = { shareAppViaEmail(context) },
+        )
+    }
 }
 
 @Composable

@@ -1,5 +1,6 @@
 package com.efm.filemanager.ui.feature.settings
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -7,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -33,10 +35,13 @@ import com.efm.filemanager.ui.feature.applock.AppLockViewModel
 import com.efm.filemanager.ui.feature.vault.biometricAvailable
 import com.efm.filemanager.ui.feature.vault.showBiometricPrompt
 
+private val APP_LOCK_DELAY_PRESETS_MINUTES = listOf(0, 1, 5, 15, 30)
+
 private enum class AppLockDialog {
     SETUP,
     CHANGE_PASSWORD,
     CONFIRM_DISABLE,
+    DELAY,
 }
 
 /** Settings' management UI for the whole-app PIN/biometric lock -- see [AppLockViewModel]. */
@@ -47,6 +52,7 @@ internal fun AppLockSettingsSection(
 ) {
     val isEnabled by viewModel.isEnabled.collectAsStateWithLifecycle()
     val biometricEnabled by viewModel.biometricEnabled.collectAsStateWithLifecycle()
+    val delayMinutes by viewModel.delayMinutes.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var dialog by remember { mutableStateOf<AppLockDialog?>(null) }
 
@@ -71,6 +77,9 @@ internal fun AppLockSettingsSection(
             if (biometricAvailable(context)) {
                 AppLockBiometricRow(biometricEnabled = biometricEnabled, onSetBiometricEnabled = viewModel::setBiometricEnabled)
             }
+            TextButton(onClick = { dialog = AppLockDialog.DELAY }) {
+                Text(stringResource(R.string.app_lock_delay_action))
+            }
         }
     }
 
@@ -87,9 +96,62 @@ internal fun AppLockSettingsSection(
             AppLockDisableDialog(onConfirm = viewModel::disableWithPassword, onDismiss = { dialog = null })
         }
 
+        AppLockDialog.DELAY -> {
+            AppLockDelayDialog(
+                selectedMinutes = delayMinutes,
+                onSelect = { minutes ->
+                    viewModel.setDelayMinutes(minutes)
+                    dialog = null
+                },
+                onDismiss = { dialog = null },
+            )
+        }
+
         null -> {
             Unit
         }
+    }
+}
+
+@Composable
+private fun AppLockDelayDialog(
+    selectedMinutes: Int,
+    onSelect: (Int) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.app_lock_delay_dialog_title)) },
+        text = {
+            Column {
+                APP_LOCK_DELAY_PRESETS_MINUTES.forEach { minutes ->
+                    val label =
+                        if (minutes == 0) {
+                            stringResource(R.string.app_lock_delay_immediately)
+                        } else {
+                            stringResource(R.string.app_lock_delay_minutes, minutes)
+                        }
+                    AppLockDelayRow(label = label, selected = selectedMinutes == minutes, onClick = { onSelect(minutes) })
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) } },
+    )
+}
+
+@Composable
+private fun AppLockDelayRow(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = selected, onClick = onClick)
+        Text(label)
     }
 }
 

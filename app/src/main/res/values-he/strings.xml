@@ -90,6 +90,7 @@
     <string name="folder_empty">התיקייה ריקה</string>
 
     <string name="settings_title">הגדרות</string>
+    <string name="settings_search_placeholder">חיפוש בהגדרות</string>
 
     <string name="appearance_section">מראה</string>
     <string name="appearance_info_body">בחר ערכת נושא בהירה או כהה, או עקוב אחר הגדרת המערכת. באנדרואיד 12 ומעלה ניתן גם להשתמש בצבעים מתוך טפט המכשיר (Material You).</string>
@@ -165,6 +166,14 @@
 
     <string name="help_section">מדריך למשתמש</string>
     <string name="help_user_guide">למד מה מנהל הקבצים המתקדם יכול לעשות</string>
+
+    <string name="backup_section">גיבוי ושחזור</string>
+    <string name="backup_subtitle">שמור את ההגדרות שלך לקובץ, או שחזר אותן במכשיר זה או במכשיר אחר</string>
+    <string name="backup_export_action">ייצוא הגדרות</string>
+    <string name="backup_import_action">ייבוא הגדרות</string>
+    <string name="settings_backup_exported">ההגדרות יוצאו</string>
+    <string name="settings_backup_imported">ההגדרות יובאו</string>
+    <string name="settings_backup_import_failed">לא ניתן לקרוא את קובץ ההגדרות</string>
 
     <string name="info_button_content_description">מידע נוסף</string>
     <string name="learn_more">קרא עוד</string>
@@ -393,6 +402,10 @@
     <string name="app_lock_new_password_label">סיסמה חדשה</string>
     <string name="app_lock_setup_button">הפעל</string>
     <string name="app_lock_change_password">שנה סיסמה</string>
+    <string name="app_lock_delay_action">נעילה לאחר מעבר לרקע</string>
+    <string name="app_lock_delay_dialog_title">נעילה לאחר מעבר לרקע</string>
+    <string name="app_lock_delay_immediately">מיידית</string>
+    <string name="app_lock_delay_minutes">לאחר %d דקות ברקע</string>
     <string name="app_lock_change_password_button">שנה</string>
     <string name="app_lock_disable_title">לכבות את נעילת האפליקציה?</string>
     <string name="app_lock_disable_body">הזן את הסיסמה הנוכחית כדי לכבות את נעילת האפליקציה.</string>

@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.43.0 (2026-12-27)
+
+- Settings: added a search box at the top of the screen that hides any
+  section whose title doesn't match the typed text, so a long settings
+  list is quicker to scan on a small screen.
+- Settings: added a "Backup & restore" section that exports every
+  user-facing preference (appearance, view mode, Advisor thresholds,
+  daily-insights toggles, Vault auto-lock, App Lock delay, ...) to a
+  plain-text file via the system's file picker, and imports it back on
+  this or another device. Security state (App Lock's password) is never
+  included.
+- App Lock: added a configurable delay (Immediately / 1 / 5 / 15 / 30
+  minutes) before the whole-app lock re-engages after backgrounding,
+  instead of always locking the instant the app leaves the foreground.
+  The default (Immediately) keeps the original behavior, including
+  showing the locked screen in the task switcher.
+
 ## v0.42.0 (2026-12-27)
 
 - Statistics: the Operations widget now shows a 7-day trend sparkline
