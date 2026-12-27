@@ -205,8 +205,12 @@ private fun CategoryTrendSparkline(
     TrendSparkline(dailyBytes, color = color, height = CATEGORY_SPARKLINE_HEIGHT)
 }
 
+/**
+ * Internal, not private -- [com.efm.filemanager.ui.feature.dashboard.DashboardScreen]'s own
+ * storage-summary widget reuses this same sparkline rather than duplicating it.
+ */
 @Composable
-private fun TrendSparkline(
+internal fun TrendSparkline(
     dailyValues: List<Long>,
     color: Color,
     height: Dp,

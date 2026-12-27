@@ -90,9 +90,12 @@ class DashboardViewModel
                 LowStorageState(freeBytes = free, isLow = isLowStorage(free, thresholdMb))
             }
 
+        private val baseUiStateWithTrend =
+            combine(baseUiState, statisticsRepository.observeDailyTotalBytes()) { base, trend -> base.copy(storageTrend = trend) }
+
         val uiState: StateFlow<DashboardUiState> =
             combine(
-                baseUiState,
+                baseUiStateWithTrend,
                 isEditMode,
                 dashboardLayoutRepository.observeWidgets(),
                 dashboardLayoutRepository.observeSavedLayouts(),

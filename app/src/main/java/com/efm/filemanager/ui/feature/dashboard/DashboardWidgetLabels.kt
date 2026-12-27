@@ -16,6 +16,7 @@ internal fun DashboardWidgetType.titleRes(): Int =
 
 internal fun DashboardTemplate.labelRes(): Int =
     when (this) {
+        DashboardTemplate.DEFAULT -> R.string.dashboard_template_default
         DashboardTemplate.CLEANUP_FOCUS -> R.string.dashboard_template_cleanup_focus
         DashboardTemplate.QUICK_ACCESS -> R.string.dashboard_template_quick_access
         DashboardTemplate.AT_A_GLANCE -> R.string.dashboard_template_at_a_glance

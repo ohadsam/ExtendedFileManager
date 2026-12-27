@@ -18,6 +18,13 @@ data class DashboardTemplateWidget(
 enum class DashboardTemplate(
     val widgets: List<DashboardTemplateWidget>,
 ) {
+    /**
+     * Every widget enabled, DETAILED, in catalog order -- the same starting point
+     * [com.efm.filemanager.data.dashboard.DashboardLayoutRepository.ensureSeeded] seeds for a brand-new install.
+     */
+    DEFAULT(
+        DashboardWidgetType.entries.map { type -> DashboardTemplateWidget(type, isEnabled = true, size = DashboardWidgetSize.DETAILED) },
+    ),
     CLEANUP_FOCUS(
         listOf(
             DashboardTemplateWidget(DashboardWidgetType.LOW_STORAGE, isEnabled = true, size = DashboardWidgetSize.DETAILED),

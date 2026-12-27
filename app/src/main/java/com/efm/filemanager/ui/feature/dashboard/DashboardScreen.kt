@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -73,6 +74,7 @@ import com.efm.filemanager.ui.components.query.QueryMenuSectionHeader
 import com.efm.filemanager.ui.components.query.SelectableMenuItem
 import com.efm.filemanager.ui.feature.browse.formatFileSize
 import com.efm.filemanager.ui.feature.statistics.DuplicatesSummary
+import com.efm.filemanager.ui.feature.statistics.TrendSparkline
 
 @Composable
 fun DashboardScreen(
@@ -312,7 +314,7 @@ private fun DashboardWidgetRow(
 ) {
     when (config.type) {
         DashboardWidgetType.STORAGE_SUMMARY -> {
-            StorageSummaryCard(uiState.storageStats, config.size, onClick = navActions.onOpenStatistics)
+            StorageSummaryCard(uiState.storageStats, uiState.storageTrend, config.size, onClick = navActions.onOpenStatistics)
         }
 
         DashboardWidgetType.DUPLICATES -> {
@@ -358,6 +360,7 @@ private fun DashboardCard(
 @Composable
 private fun StorageSummaryCard(
     stats: StorageStats,
+    trend: List<Long>,
     size: DashboardWidgetSize,
     onClick: () -> Unit,
 ) {
@@ -369,6 +372,10 @@ private fun StorageSummaryCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (trend.size >= 2) {
+                Spacer(modifier = Modifier.height(8.dp))
+                TrendSparkline(trend, color = MaterialTheme.colorScheme.primary, height = 32.dp)
+            }
         }
     }
 }
