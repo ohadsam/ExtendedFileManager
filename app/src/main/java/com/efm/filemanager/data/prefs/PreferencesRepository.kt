@@ -21,6 +21,10 @@ private const val DEFAULT_ADVISOR_MIN_SIZE_MB = 100
 private const val DEFAULT_ADVISOR_UNUSED_MONTHS = 6
 private const val DEFAULT_STAGED_REVIEW_DAYS = 30
 private const val DEFAULT_LOW_STORAGE_THRESHOLD_MB = 1_000
+private const val RECENT_SEARCH_LIMIT = 8
+
+/** A control character no on-screen keyboard can type, so it's safe to join/split free-text search queries on. */
+private const val RECENT_SEARCH_SEPARATOR = "\u001F"
 
 /**
  * Shared DataStore-backed preferences store -- later phases (per-folder settings, ...)
@@ -84,6 +88,10 @@ class PreferencesRepository
         val autoDuplicateScanEnabled: Flow<Boolean> =
             context.dataStore.data.map { prefs -> prefs[AUTO_DUPLICATE_SCAN_ENABLED_KEY] ?: false }
 
+        /** Search screen's own "recent searches" list -- most-recent-first, deduped case-insensitively, capped at [RECENT_SEARCH_LIMIT]. */
+        val recentSearches: Flow<List<String>> =
+            context.dataStore.data.map { prefs -> prefs[RECENT_SEARCHES_KEY]?.toRecentSearchList() ?: emptyList() }
+
         suspend fun setAppearanceMode(mode: AppearanceMode) {
             context.dataStore.edit { prefs -> prefs[APPEARANCE_MODE_KEY] = mode.name }
         }
@@ -136,6 +144,20 @@ class PreferencesRepository
             context.dataStore.edit { prefs -> prefs[AUTO_DUPLICATE_SCAN_ENABLED_KEY] = enabled }
         }
 
+        /** Records [query] as the newest recent search, moving it to the front if it was already present. */
+        suspend fun addRecentSearch(query: String) {
+            if (query.isBlank()) return
+            context.dataStore.edit { prefs ->
+                val existing = prefs[RECENT_SEARCHES_KEY]?.toRecentSearchList() ?: emptyList()
+                val updated = (listOf(query) + existing.filterNot { it.equals(query, ignoreCase = true) }).take(RECENT_SEARCH_LIMIT)
+                prefs[RECENT_SEARCHES_KEY] = updated.joinToString(RECENT_SEARCH_SEPARATOR)
+            }
+        }
+
+        suspend fun clearRecentSearches() {
+            context.dataStore.edit { prefs -> prefs.remove(RECENT_SEARCHES_KEY) }
+        }
+
         private companion object {
             val APPEARANCE_MODE_KEY: Preferences.Key<String> = stringPreferencesKey("appearance_mode")
             val DYNAMIC_COLOR_KEY: Preferences.Key<Boolean> = booleanPreferencesKey("dynamic_color_enabled")
@@ -150,6 +172,7 @@ class PreferencesRepository
             val LAST_DUPLICATE_SCAN_CHANGE_VERSION_KEY: Preferences.Key<Long> = longPreferencesKey("last_duplicate_scan_change_version")
             val LOW_STORAGE_THRESHOLD_MB_KEY: Preferences.Key<Int> = intPreferencesKey("low_storage_threshold_mb")
             val AUTO_DUPLICATE_SCAN_ENABLED_KEY: Preferences.Key<Boolean> = booleanPreferencesKey("auto_duplicate_scan_enabled")
+            val RECENT_SEARCHES_KEY: Preferences.Key<String> = stringPreferencesKey("recent_searches")
         }
     }
 
@@ -158,3 +181,5 @@ internal fun appearanceModeFromStoredValue(value: String?): AppearanceMode =
 
 internal fun viewModeFromStoredValue(value: String?): ViewMode =
     value?.let { runCatching { ViewMode.valueOf(it) }.getOrNull() } ?: ViewMode.LIST
+
+private fun String.toRecentSearchList(): List<String> = split(RECENT_SEARCH_SEPARATOR).filter { it.isNotBlank() }

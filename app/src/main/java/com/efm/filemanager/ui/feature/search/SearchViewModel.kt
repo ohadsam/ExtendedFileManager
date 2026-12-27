@@ -6,12 +6,14 @@ import com.efm.filemanager.data.documenttree.LockedFileException
 import com.efm.filemanager.data.metadata.ScreenMetadataSupport
 import com.efm.filemanager.data.metadata.SelectionMetadataActions
 import com.efm.filemanager.data.prefs.PreferencesRepository
+import com.efm.filemanager.data.search.SavedSearchRepository
 import com.efm.filemanager.data.search.SearchIndexRepository
 import com.efm.filemanager.data.vault.VaultRepository
 import com.efm.filemanager.domain.model.FavoriteCollection
 import com.efm.filemanager.domain.model.FileEntry
 import com.efm.filemanager.domain.model.FileTag
 import com.efm.filemanager.domain.model.QuerySpec
+import com.efm.filemanager.domain.model.SavedSearch
 import com.efm.filemanager.ui.feature.preview.PreviewSessionHolder
 import com.efm.filemanager.ui.feature.preview.buildPreviewSession
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -48,6 +50,7 @@ class SearchViewModel
         private val vaultRepository: VaultRepository,
         private val previewSessionHolder: PreviewSessionHolder,
         private val preferencesRepository: PreferencesRepository,
+        private val savedSearchRepository: SavedSearchRepository,
         private val screenMetadataSupport: ScreenMetadataSupport,
     ) : ViewModel() {
         private val _uiState = MutableStateFlow(SearchUiState())
@@ -67,6 +70,12 @@ class SearchViewModel
                 SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
                 emptyList(),
             )
+
+        val recentSearches: StateFlow<List<String>> =
+            preferencesRepository.recentSearches.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+
+        val savedSearches: StateFlow<List<SavedSearch>> =
+            savedSearchRepository.savedSearches.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
 
         private var searchJob: Job? = null
 
@@ -106,6 +115,27 @@ class SearchViewModel
             val textChanged = spec.freeText != _uiState.value.querySpec.freeText
             _uiState.update { it.copy(querySpec = spec) }
             if (textChanged) debounceSearch(spec.freeText)
+        }
+
+        /** Applies [text] as the free-text query immediately (skipping the debounce) and records it as a recent search. */
+        fun applySearch(text: String) {
+            updateQuerySpec(_uiState.value.querySpec.copy(freeText = text))
+            commitSearch(text)
+        }
+
+        /** Records the current (or [text]) free-text query as a recent search -- called on explicit submit, not every keystroke. */
+        fun commitSearch(text: String = _uiState.value.querySpec.freeText) {
+            viewModelScope.launch { preferencesRepository.addRecentSearch(text) }
+        }
+
+        fun saveCurrentSearch(name: String) {
+            val freeText = _uiState.value.querySpec.freeText
+            if (freeText.isBlank()) return
+            viewModelScope.launch { savedSearchRepository.save(name, freeText) }
+        }
+
+        fun deleteSavedSearch(id: Long) {
+            viewModelScope.launch { savedSearchRepository.delete(id) }
         }
 
         private fun debounceSearch(text: String) {

@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.39.0 (2026-12-27)
+
+- Search results now bold the matching substring in each file's name.
+- Search now offers "recent searches" (your last 8 free-text queries,
+  most-recent-first) and user-named "saved searches" below the search
+  bar until you've typed something -- tap either to re-run it.
+- Added a "save search" action to Search's top bar (shown once you've
+  typed a query) and an IME "Search" action on its text field that
+  records the query as a recent search.
+
 ## v0.38.0 (2026-12-27)
 
 - Duplicates: each group now shows a horizontal strip of full-size

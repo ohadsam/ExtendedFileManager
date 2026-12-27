@@ -15,17 +15,30 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.efm.filemanager.R
 import com.efm.filemanager.domain.model.FileEntry
 import com.efm.filemanager.ui.feature.browse.formatDate
 import com.efm.filemanager.ui.feature.browse.formatFileSize
+
+/**
+ * Search provides this above its own [GroupedFileList] call so [FileRow] can highlight its
+ * free-text query in each result's name, without a parameter only one of [FileRow]'s several
+ * screens ever sets threading through every composable in between.
+ */
+val LocalFileRowHighlightQuery = compositionLocalOf<String?> { null }
 
 /** A single file/folder row -- shared by any screen that lists [FileEntry]s (browse, search, ...). */
 @Composable
@@ -52,7 +65,7 @@ fun FileRow(
         }
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = entry.name,
+                text = highlightedFileName(entry.name, LocalFileRowHighlightQuery.current),
                 style = density.nameStyle(),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -108,6 +121,25 @@ private val DETAILED_THUMBNAIL_SIZE = 52.dp
 private val COMPACT_VERTICAL_PADDING = 6.dp
 private val NORMAL_VERTICAL_PADDING = 12.dp
 private val DETAILED_VERTICAL_PADDING = 16.dp
+
+/** Bolds [query]'s first case-insensitive match in [name] -- Search's own free-text query, highlighted in its results. */
+@Composable
+private fun highlightedFileName(
+    name: String,
+    query: String?,
+): AnnotatedString {
+    val safeQuery = query?.takeIf { it.isNotBlank() }
+    val matchStart = safeQuery?.let { name.indexOf(it, ignoreCase = true) } ?: -1
+    if (matchStart < 0 || safeQuery == null) return AnnotatedString(name)
+    val matchEnd = matchStart + safeQuery.length
+    return buildAnnotatedString {
+        append(name.substring(0, matchStart))
+        withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)) {
+            append(name.substring(matchStart, matchEnd))
+        }
+        append(name.substring(matchEnd))
+    }
+}
 
 private fun fileMetaLabel(entry: FileEntry): String {
     val dateLabel = formatDate(entry.lastModified)

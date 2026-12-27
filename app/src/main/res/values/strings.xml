@@ -78,6 +78,10 @@
     <string name="search_indexing">Indexing your files…</string>
     <string name="search_empty_prompt">Type to search across everything you\'ve granted access to</string>
     <string name="search_no_results">No results found</string>
+    <string name="search_saved_searches">Saved searches</string>
+    <string name="search_recent_searches">Recent searches</string>
+    <string name="search_save_action">Save search</string>
+    <string name="search_save_dialog_title">Save search</string>
 
     <string name="grant_access_title">Grant folder access</string>
     <string name="grant_access_body">Choose a folder to let Extended File Manager browse it. You can grant access to more folders later.</string>

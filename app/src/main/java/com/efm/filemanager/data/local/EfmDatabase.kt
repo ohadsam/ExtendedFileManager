@@ -31,8 +31,9 @@ import com.efm.filemanager.data.trash.TrashedFileEntity
         DashboardWidgetEntity::class,
         DashboardLayoutEntity::class,
         DashboardLayoutWidgetEntity::class,
+        SavedSearchEntity::class,
     ],
-    version = 19,
+    version = 20,
     exportSchema = false,
 )
 abstract class EfmDatabase : RoomDatabase() {
@@ -73,4 +74,6 @@ abstract class EfmDatabase : RoomDatabase() {
     abstract fun dashboardWidgetDao(): DashboardWidgetDao
 
     abstract fun dashboardLayoutDao(): DashboardLayoutDao
+
+    abstract fun savedSearchDao(): SavedSearchDao
 }
