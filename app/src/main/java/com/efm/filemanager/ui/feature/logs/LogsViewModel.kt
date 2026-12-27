@@ -46,10 +46,7 @@ class LogsViewModel
                 all
                     .filter { it.priority >= priority.minPriority }
                     .filter { dateRange.matches(it.timestamp) }
-                    .filter {
-                        query.isBlank() || it.message.contains(query, ignoreCase = true) ||
-                            it.tag?.contains(query, ignoreCase = true) == true
-                    }
+                    .filter { it.matchesQuery(query) }
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
 
         // Independent of the current filter, so the filter/clear actions don't disappear just
@@ -75,6 +72,9 @@ class LogsViewModel
             viewModelScope.launch { logRepository.exportText(uri, text) }
         }
     }
+
+private fun LogEntryEntity.matchesQuery(query: String): Boolean =
+    query.isBlank() || message.contains(query, ignoreCase = true) || tag?.contains(query, ignoreCase = true) == true
 
 private fun buildExportText(entries: List<LogEntryEntity>): String =
     entries.joinToString(separator = "\n") { entry ->

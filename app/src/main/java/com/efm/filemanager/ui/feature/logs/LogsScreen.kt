@@ -73,10 +73,7 @@ fun LogsScreen(
         },
     ) { innerPadding ->
         if (entries.isEmpty()) {
-            val isFiltered =
-                filterSelection.priority != LogPriorityFilter.ALL ||
-                    filterSelection.dateRange != DatePreset.ANY ||
-                    searchQuery.isNotBlank()
+            val isFiltered = filterSelection != LogsFilterSelection(LogPriorityFilter.ALL, DatePreset.ANY) || searchQuery.isNotBlank()
             LogsEmptyState(isFiltered = isFiltered, modifier = Modifier.padding(innerPadding))
         } else {
             LazyColumn(modifier = Modifier.padding(innerPadding)) {

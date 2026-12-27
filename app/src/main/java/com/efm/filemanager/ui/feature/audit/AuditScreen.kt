@@ -78,11 +78,7 @@ fun AuditScreen(
                 AuditTamperWarning()
             }
             if (entries.isEmpty()) {
-                val isFiltered =
-                    filterSelection.status != AuditFilter.ALL ||
-                        filterSelection.dateRange != DatePreset.ANY ||
-                        filterSelection.action != null ||
-                        searchQuery.isNotBlank()
+                val isFiltered = filterSelection != AuditFilterSelection(AuditFilter.ALL, DatePreset.ANY, null) || searchQuery.isNotBlank()
                 AuditEmptyState(isFiltered = isFiltered, modifier = Modifier.fillMaxWidth())
             } else {
                 LazyColumn {
