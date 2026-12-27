@@ -7,4 +7,5 @@ data class DashboardNavActions(
     val onOpenInsights: () -> Unit,
     val onOpenFavorites: () -> Unit,
     val onOpenSearch: () -> Unit,
+    val onOpenVault: () -> Unit,
 )

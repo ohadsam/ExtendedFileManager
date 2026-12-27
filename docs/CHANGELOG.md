@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.35.0 (2026-12-27)
+
+- Dashboard: two new widgets -- Quick actions (Duplicates/Vault/Search/
+  Favorites shortcuts in one row) and Vault status (locked/unlocked +
+  item count, read from Room metadata without ever unlocking the
+  vault's encrypted contents).
+
 ## v0.34.0 (2026-12-27)
 
 - Dashboard: the storage-summary widget now shows a trend sparkline

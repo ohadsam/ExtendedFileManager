@@ -56,13 +56,14 @@ class DashboardViewModel
         private val storageAdvisorRepository: StorageAdvisorRepository,
         private val fileMetadataRepository: FileMetadataRepository,
         private val dashboardLayoutRepository: DashboardLayoutRepository,
-        private val lowStorageRepositories: LowStorageRepositories,
+        private val dashboardWidgetDependencies: DashboardWidgetDependencies,
     ) : ViewModel() {
         private val isLoading = MutableStateFlow(true)
         private val storageStats = MutableStateFlow(StorageStats())
         private val favoriteEntries = MutableStateFlow(emptyList<FileEntry>())
         private val isEditMode = MutableStateFlow(false)
         private val freeStorageBytes = MutableStateFlow(0L)
+        private val vaultIsConfigured = MutableStateFlow(false)
 
         private val baseUiState =
             combine(
@@ -86,16 +87,26 @@ class DashboardViewModel
             }
 
         private val lowStorageState: Flow<LowStorageState> =
-            combine(freeStorageBytes, lowStorageRepositories.preferencesRepository.lowStorageThresholdMb) { free, thresholdMb ->
+            combine(freeStorageBytes, dashboardWidgetDependencies.preferencesRepository.lowStorageThresholdMb) { free, thresholdMb ->
                 LowStorageState(freeBytes = free, isLow = isLowStorage(free, thresholdMb))
             }
 
         private val baseUiStateWithTrend =
             combine(baseUiState, statisticsRepository.observeDailyTotalBytes()) { base, trend -> base.copy(storageTrend = trend) }
 
-        val uiState: StateFlow<DashboardUiState> =
+        private val baseUiStateWithVault =
             combine(
                 baseUiStateWithTrend,
+                dashboardWidgetDependencies.vaultRepository.observeEntries(),
+                dashboardWidgetDependencies.vaultUnlockState.isUnlocked,
+                vaultIsConfigured,
+            ) { base, entries, unlocked, configured ->
+                base.copy(vaultItemCount = entries.size, vaultIsUnlocked = unlocked, vaultIsConfigured = configured)
+            }
+
+        val uiState: StateFlow<DashboardUiState> =
+            combine(
+                baseUiStateWithVault,
                 isEditMode,
                 dashboardLayoutRepository.observeWidgets(),
                 dashboardLayoutRepository.observeSavedLayouts(),
@@ -120,7 +131,8 @@ class DashboardViewModel
                 isLoading.value = true
                 storageStats.value = statisticsRepository.computeStorageStats()
                 favoriteEntries.value = fileMetadataRepository.resolveFavoriteEntries().take(MAX_FAVORITES_SHOWN)
-                freeStorageBytes.value = lowStorageRepositories.deviceStorageRepository.freeBytes()
+                freeStorageBytes.value = dashboardWidgetDependencies.deviceStorageRepository.freeBytes()
+                vaultIsConfigured.value = dashboardWidgetDependencies.vaultAuthRepository.isPasswordSet()
                 isLoading.value = false
             }
         }

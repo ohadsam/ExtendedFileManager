@@ -7,4 +7,4 @@ package com.efm.filemanager.domain.model
  * actually renders once free space is genuinely low (see [com.efm.filemanager.data.statistics.isLowStorage]),
  * never a widget the user has to notice and turn on themselves.
  */
-enum class DashboardWidgetType { STORAGE_SUMMARY, DUPLICATES, INSIGHTS, FAVORITES, LOW_STORAGE }
+enum class DashboardWidgetType { STORAGE_SUMMARY, DUPLICATES, INSIGHTS, FAVORITES, LOW_STORAGE, QUICK_ACTIONS, VAULT_STATUS }
