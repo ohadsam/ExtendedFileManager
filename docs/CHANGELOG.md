@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.38.0 (2026-12-27)
+
+- Duplicates: each group now shows a horizontal strip of full-size
+  thumbnails (when any copy is an image) for an at-a-glance visual
+  comparison, alongside the existing per-row list.
+- Duplicates: "Auto-select" now offers three strategies -- keep
+  first, keep newest, or keep oldest -- instead of only "keep one".
+- Duplicates: the scan icon can now target a single granted folder
+  instead of always scanning everything.
+- Added Settings' "Automatic weekly scan" toggle (off by default) for
+  a background duplicate scan, on the same weekly cadence as the
+  existing log-purge job.
+
 ## v0.37.0 (2026-12-27)
 
 - Browse: a new "Batch rename" action (multi-select, 2+ items) finds

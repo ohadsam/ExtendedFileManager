@@ -166,6 +166,11 @@ private fun SettingsBody(
             onNotifyMeEnabledChange = viewModel::setNotifyMeEnabled,
         )
         HorizontalDivider()
+        DuplicatesSettingsSection(
+            settings = uiState.duplicatesSettings,
+            onAutoScanEnabledChange = viewModel::setAutoDuplicateScanEnabled,
+        )
+        HorizontalDivider()
         SettingsBodyTail(actions)
     }
 }
@@ -432,7 +437,7 @@ private fun InsightsSettingsSection(
 }
 
 @Composable
-private fun SwitchRow(
+internal fun SwitchRow(
     label: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
