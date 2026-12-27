@@ -41,6 +41,8 @@ import com.efm.filemanager.ui.feature.globalfiles.GLOBAL_FILES_SORT_ARG
 import com.efm.filemanager.ui.feature.globalfiles.GlobalFileListScreen
 import com.efm.filemanager.ui.feature.help.HelpScreen
 import com.efm.filemanager.ui.feature.logs.LogsScreen
+import com.efm.filemanager.ui.feature.onboarding.OnboardingScreen
+import com.efm.filemanager.ui.feature.onboarding.OnboardingViewModel
 import com.efm.filemanager.ui.feature.preview.PreviewScreen
 import com.efm.filemanager.ui.feature.search.SearchScreen
 import com.efm.filemanager.ui.feature.settings.SettingsNavActions
@@ -61,7 +63,15 @@ import kotlinx.coroutines.launch
 fun EfmApp(
     initialDestinationRoute: String? = null,
     whatsNewViewModel: WhatsNewViewModel = hiltViewModel(),
+    onboardingViewModel: OnboardingViewModel = hiltViewModel(),
 ) {
+    val shouldShowOnboarding by onboardingViewModel.shouldShow.collectAsStateWithLifecycle()
+    if (shouldShowOnboarding == true) {
+        OnboardingScreen(onComplete = onboardingViewModel::complete)
+        return
+    }
+    if (shouldShowOnboarding == null) return
+
     val navController = rememberNavController()
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()

@@ -517,4 +517,18 @@
     <string name="shortcut_favorites_long">פתח מועדפים</string>
     <string name="shortcut_search_short">חיפוש</string>
     <string name="shortcut_search_long">חיפוש קבצים</string>
+    <string name="onboarding_skip">דלג</string>
+    <string name="onboarding_next">הבא</string>
+    <string name="onboarding_get_started">בואו נתחיל</string>
+    <string name="onboarding_page_indicator">עמוד %1$d מתוך %2$d</string>
+    <string name="onboarding_welcome_title">ברוכים הבאים ל-Extended File Manager</string>
+    <string name="onboarding_welcome_body">מנהל קבצים מהיר ופרטי עם לוח מחוונים הניתן להתאמה אישית, אבטחה מובנית וכלים לשמירה על סדר באחסון.</string>
+    <string name="onboarding_browse_title">עיינו וארגנו</string>
+    <string name="onboarding_browse_body">עיינו בקבצים, סמנו מועדפים, תייגו את מה שחשוב, ומצאו כל דבר בעזרת סינון וחיפוש רבי-עוצמה.</string>
+    <string name="onboarding_cleanup_title">נקו בחכמה</string>
+    <string name="onboarding_cleanup_body">אתרו קבצים כפולים וקבלו עצות על קבצים גדולים או לא בשימוש שתופסים מקום, עם ניקוי בלחיצה אחת.</string>
+    <string name="onboarding_security_title">שמרו על אבטחה</string>
+    <string name="onboarding_security_body">נעלו קבצים רגישים בכספת, הגנו על האפליקציה עם נעילת אפליקציה, ועקבו אחר כל פעולה ביומן הביקורת.</string>
+    <string name="tile_storage_label">אחסון</string>
+    <string name="tile_storage_subtitle">%s פנויים</string>
 </resources>

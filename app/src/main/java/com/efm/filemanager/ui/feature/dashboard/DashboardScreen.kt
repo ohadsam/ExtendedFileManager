@@ -586,10 +586,11 @@ private data class RowDragVisuals(
     val isDragging: Boolean,
 )
 
-/** Also bundled for the same reason -- a row's two non-drag actions, visibility and size. */
+/** Also bundled for the same reason -- a row's non-drag actions: visibility, size, and reorder. */
 private data class WidgetEditCallbacks(
     val onToggleEnabled: (Boolean) -> Unit,
     val onToggleSize: () -> Unit,
+    val onMove: (MoveDirection) -> Unit,
 )
 
 /**
@@ -617,6 +618,7 @@ private fun DashboardEditList(
                     WidgetEditCallbacks(
                         onToggleEnabled = { enabled -> onToggle(config.type, enabled) },
                         onToggleSize = { onToggleSize(config.type, config.size.toggled()) },
+                        onMove = { direction -> onMove(config.type, direction) },
                     ),
                 onDrag = { delta ->
                     dragState.draggingType = config.type
@@ -669,6 +671,7 @@ private fun WidgetEditRow(
                     ),
             )
         }
+        WidgetReorderMenu(onMove = callbacks.onMove)
         Switch(checked = config.isEnabled, onCheckedChange = callbacks.onToggleEnabled)
     }
 }
