@@ -310,6 +310,9 @@
     <string name="nav_insights">תובנות</string>
     <string name="storage_advisor_scan">סרוק לאיתור המלצות</string>
     <string name="storage_advisor_cancel_scan">בטל סריקה</string>
+    <string name="storage_advisor_clean_up_action">נקה עכשיו</string>
+    <string name="storage_advisor_clean_up_confirm_title">לנקות עכשיו?</string>
+    <string name="storage_advisor_clean_up_confirm_message">למחוק לצמיתות את כל %d הפריטים המסומנים? לא ניתן לבטל פעולה זו.</string>
     <string name="storage_advisor_scanning">סורק… %d קבצים נבדקו</string>
     <string name="storage_advisor_empty">אין עדיין המלצות. הקש על סמל הסריקה כדי לבדוק את האחסון שלך.</string>
     <string name="storage_advisor_category_large_unused">גדולים ולא בשימוש</string>
@@ -410,6 +413,9 @@
     <string name="insights_settings_notify_me">שלח לי התראה</string>
     <string name="nav_statistics">סטטיסטיקה</string>
     <string name="statistics_refresh">רענן</string>
+    <string name="statistics_export_title">ייצוא נתונים סטטיסטיים</string>
+    <string name="statistics_export_csv">ייצוא כ-CSV</string>
+    <string name="statistics_export_pdf">ייצוא כ-PDF</string>
     <string name="statistics_storage_used_title">אחסון בשימוש</string>
     <string name="statistics_file_count">%d קבצים בתיקיות המורשות שלך</string>
     <string name="statistics_by_type_title">לפי סוג קובץ</string>

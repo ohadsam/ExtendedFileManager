@@ -310,6 +310,9 @@
     <string name="nav_insights">Insights</string>
     <string name="storage_advisor_scan">Scan for recommendations</string>
     <string name="storage_advisor_cancel_scan">Cancel scan</string>
+    <string name="storage_advisor_clean_up_action">Clean up now</string>
+    <string name="storage_advisor_clean_up_confirm_title">Clean up now?</string>
+    <string name="storage_advisor_clean_up_confirm_message">Permanently delete all %d flagged item(s)? This can\'t be undone.</string>
     <string name="storage_advisor_scanning">Scanning… %d files checked</string>
     <string name="storage_advisor_empty">No recommendations yet. Tap the scan icon to check your storage.</string>
     <string name="storage_advisor_category_large_unused">Large &amp; unused</string>
@@ -410,6 +413,9 @@
     <string name="insights_settings_notify_me">Notify me</string>
     <string name="nav_statistics">Statistics</string>
     <string name="statistics_refresh">Refresh</string>
+    <string name="statistics_export_title">Export statistics</string>
+    <string name="statistics_export_csv">Export as CSV</string>
+    <string name="statistics_export_pdf">Export as PDF</string>
     <string name="statistics_storage_used_title">Storage used</string>
     <string name="statistics_file_count">%d file(s) across your granted folders</string>
     <string name="statistics_by_type_title">By file type</string>

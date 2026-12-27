@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.42.0 (2026-12-27)
+
+- Statistics: the Operations widget now shows a 7-day trend sparkline
+  alongside its count (reusing the same sparkline the storage-used and
+  per-category widgets already use), fed from the audit trail already
+  loaded for that widget -- no new storage or scan.
+- Statistics: added an export action (top bar) that writes the current
+  summary -- storage used, by-type breakdown, largest files, duplicates,
+  insights, operations -- to a CSV or PDF file via the system's file
+  picker.
+- Storage Advisor: added a one-tap "Clean up now" action (top bar, shown
+  once there are recommendations) that deletes every currently flagged
+  item after a single confirmation, without first selecting each one by
+  hand.
+
 ## v0.41.0 (2026-12-27)
 
 - Vault: added a search box (shown once the vault has entries) that
