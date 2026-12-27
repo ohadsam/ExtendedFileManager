@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.45.0 (2026-12-27)
+
+- Accessibility: Settings' section headers and sectioned dropdown-menu
+  headers (Sort/Group, Filter) are now marked as headings, so TalkBack
+  users can jump between them. Dashboard's widget-reorder rows gained a
+  "more actions" menu with explicit Move up/Move down items, a
+  TalkBack-reachable alternative to the drag handle, the same role
+  Favorites' own collection-reorder menu already plays.
+- Added a first-launch onboarding carousel introducing browsing/
+  organizing, cleanup tools, and security features, shown once and
+  skippable from any page.
+- Added a Quick Settings tile showing free storage at a glance, that
+  opens the Storage Advisor screen on tap.
+
 ## v0.44.0 (2026-12-27)
 
 - Audit: the filter menu now also filters by date range (Today / Last 7

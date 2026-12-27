@@ -517,4 +517,18 @@
     <string name="shortcut_favorites_long">Open favorites</string>
     <string name="shortcut_search_short">Search</string>
     <string name="shortcut_search_long">Search files</string>
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_get_started">Get started</string>
+    <string name="onboarding_page_indicator">Page %1$d of %2$d</string>
+    <string name="onboarding_welcome_title">Welcome to Extended File Manager</string>
+    <string name="onboarding_welcome_body">A fast, private file manager with a customizable dashboard, built-in security, and tools to keep your storage tidy.</string>
+    <string name="onboarding_browse_title">Browse and organize</string>
+    <string name="onboarding_browse_body">Browse your files, star favorites, tag what matters, and find anything with powerful filters and search.</string>
+    <string name="onboarding_cleanup_title">Clean up smarter</string>
+    <string name="onboarding_cleanup_body">Find duplicate files and get advice on large or unused files taking up space, with one-tap cleanup.</string>
+    <string name="onboarding_security_title">Keep it secure</string>
+    <string name="onboarding_security_body">Lock sensitive files in the Vault, protect the app with App Lock, and review every action in the audit trail.</string>
+    <string name="tile_storage_label">Storage</string>
+    <string name="tile_storage_subtitle">%s free</string>
 </resources>

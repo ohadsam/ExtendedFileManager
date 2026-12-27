@@ -103,6 +103,10 @@ class PreferencesRepository
         val appLockDelayMinutes: Flow<Int> =
             context.dataStore.data.map { prefs -> prefs[APP_LOCK_DELAY_MINUTES_KEY] ?: DEFAULT_APP_LOCK_DELAY_MINUTES }
 
+        /** Whether the first-launch onboarding carousel has already been shown (and dismissed or skipped) once. */
+        val hasCompletedOnboarding: Flow<Boolean> =
+            context.dataStore.data.map { prefs -> prefs[HAS_COMPLETED_ONBOARDING_KEY] ?: false }
+
         suspend fun setAppearanceMode(mode: AppearanceMode) {
             context.dataStore.edit { prefs -> prefs[APPEARANCE_MODE_KEY] = mode.name }
         }
@@ -177,6 +181,10 @@ class PreferencesRepository
             context.dataStore.edit { prefs -> prefs[APP_LOCK_DELAY_MINUTES_KEY] = minutes }
         }
 
+        suspend fun setHasCompletedOnboarding(completed: Boolean) {
+            context.dataStore.edit { prefs -> prefs[HAS_COMPLETED_ONBOARDING_KEY] = completed }
+        }
+
         /** A point-in-time snapshot of every [SettingsBackup] field, for Settings' own export action. */
         suspend fun exportSnapshot(): SettingsBackup =
             SettingsBackup(
@@ -227,6 +235,7 @@ class PreferencesRepository
             val RECENT_SEARCHES_KEY: Preferences.Key<String> = stringPreferencesKey("recent_searches")
             val VAULT_AUTO_LOCK_MINUTES_KEY: Preferences.Key<Int> = intPreferencesKey("vault_auto_lock_minutes")
             val APP_LOCK_DELAY_MINUTES_KEY: Preferences.Key<Int> = intPreferencesKey("app_lock_delay_minutes")
+            val HAS_COMPLETED_ONBOARDING_KEY: Preferences.Key<Boolean> = booleanPreferencesKey("has_completed_onboarding")
         }
     }
 

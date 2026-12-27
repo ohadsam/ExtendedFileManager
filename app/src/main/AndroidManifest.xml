@@ -117,6 +117,22 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_info_recent_files" />
         </receiver>
+
+        <!-- Cross-cutting polish: a Quick Settings tile (Settings > notification shade) showing
+             free storage at a glance, opening the Storage Advisor screen on tap. android:exported
+             must be true and android:permission must be exactly this system permission: that's
+             how the OS verifies only its own Quick Settings UI, not an arbitrary app, can bind
+             to this service. -->
+        <service
+            android:name=".tile.EfmQuickSettingsTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_storage"
+            android:label="@string/tile_storage_label"
+            android:permission="android.permission.BIND_QUICKSETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
     </application>
 
 </manifest>
