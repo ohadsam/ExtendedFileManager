@@ -45,6 +45,8 @@ data class BrowseUiState(
     val breadcrumbs: List<BreadcrumbEntry> = emptyList(),
     val files: List<FileEntry> = emptyList(),
     val isLoading: Boolean = false,
+    /** Only true for a user-triggered pull-to-refresh, never the initial folder load -- that's [isLoading]'s own job. */
+    val isRefreshing: Boolean = false,
     val querySpec: QuerySpec = QuerySpec(),
     val viewMode: ViewMode = ViewMode.LIST,
 )
@@ -189,6 +191,21 @@ class BrowseViewModel
         /** The directory-only half of [navigateToLocation], reusable by anything that only ever has a folder's own URI. */
         fun navigateToFolder(folderUri: Uri) {
             viewModelScope.launch { jumpToFolder(folderUri) }
+        }
+
+        /**
+         * Pull-to-refresh -- [observeFolder]'s own `repository.refresh()` call already re-scans on
+         * every folder entry, so this just repeats that for the folder already on screen; the
+         * already-active [com.efm.filemanager.data.documenttree.DocumentTreeRepository.observeChildren]
+         * collector picks up the result on its own, no need to resubscribe.
+         */
+        fun refresh() {
+            val parentUri = currentParentUri() ?: return
+            viewModelScope.launch {
+                _uiState.update { it.copy(isRefreshing = true) }
+                repository.refresh(parentUri)
+                _uiState.update { it.copy(isRefreshing = false) }
+            }
         }
 
         private suspend fun jumpToFolder(folderUri: Uri) {
