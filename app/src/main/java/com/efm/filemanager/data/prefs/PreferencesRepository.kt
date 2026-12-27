@@ -80,6 +80,10 @@ class PreferencesRepository
         val lowStorageThresholdMb: Flow<Int> =
             context.dataStore.data.map { prefs -> prefs[LOW_STORAGE_THRESHOLD_MB_KEY] ?: DEFAULT_LOW_STORAGE_THRESHOLD_MB }
 
+        /** Settings' "Automatic duplicate scan" toggle -- off (the default) keeps the weekly worker a no-op. */
+        val autoDuplicateScanEnabled: Flow<Boolean> =
+            context.dataStore.data.map { prefs -> prefs[AUTO_DUPLICATE_SCAN_ENABLED_KEY] ?: false }
+
         suspend fun setAppearanceMode(mode: AppearanceMode) {
             context.dataStore.edit { prefs -> prefs[APPEARANCE_MODE_KEY] = mode.name }
         }
@@ -128,6 +132,10 @@ class PreferencesRepository
             context.dataStore.edit { prefs -> prefs[LOW_STORAGE_THRESHOLD_MB_KEY] = mb }
         }
 
+        suspend fun setAutoDuplicateScanEnabled(enabled: Boolean) {
+            context.dataStore.edit { prefs -> prefs[AUTO_DUPLICATE_SCAN_ENABLED_KEY] = enabled }
+        }
+
         private companion object {
             val APPEARANCE_MODE_KEY: Preferences.Key<String> = stringPreferencesKey("appearance_mode")
             val DYNAMIC_COLOR_KEY: Preferences.Key<Boolean> = booleanPreferencesKey("dynamic_color_enabled")
@@ -141,6 +149,7 @@ class PreferencesRepository
             val STAGED_REVIEW_DAYS_KEY: Preferences.Key<Int> = intPreferencesKey("staged_review_days")
             val LAST_DUPLICATE_SCAN_CHANGE_VERSION_KEY: Preferences.Key<Long> = longPreferencesKey("last_duplicate_scan_change_version")
             val LOW_STORAGE_THRESHOLD_MB_KEY: Preferences.Key<Int> = intPreferencesKey("low_storage_threshold_mb")
+            val AUTO_DUPLICATE_SCAN_ENABLED_KEY: Preferences.Key<Boolean> = booleanPreferencesKey("auto_duplicate_scan_enabled")
         }
     }
 

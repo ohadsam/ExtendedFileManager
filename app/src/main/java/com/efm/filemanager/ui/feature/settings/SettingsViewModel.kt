@@ -33,6 +33,10 @@ data class DashboardSettingsState(
     val lowStorageThresholdMb: Int = 1_000,
 )
 
+data class DuplicatesSettingsState(
+    val autoScanEnabled: Boolean = false,
+)
+
 data class SettingsUiState(
     val appearanceMode: AppearanceMode = AppearanceMode.SYSTEM,
     val dynamicColorEnabled: Boolean = true,
@@ -41,6 +45,7 @@ data class SettingsUiState(
     val advisorSettings: StorageAdvisorSettingsState = StorageAdvisorSettingsState(),
     val insightsSettings: InsightsSettingsState = InsightsSettingsState(),
     val dashboardSettings: DashboardSettingsState = DashboardSettingsState(),
+    val duplicatesSettings: DuplicatesSettingsState = DuplicatesSettingsState(),
 )
 
 @HiltViewModel
@@ -69,6 +74,9 @@ class SettingsViewModel
         private val dashboardSettings =
             preferencesRepository.lowStorageThresholdMb.map { thresholdMb -> DashboardSettingsState(thresholdMb) }
 
+        private val duplicatesSettings =
+            preferencesRepository.autoDuplicateScanEnabled.map { enabled -> DuplicatesSettingsState(enabled) }
+
         private val baseUiState =
             combine(
                 preferencesRepository.appearanceMode,
@@ -81,8 +89,8 @@ class SettingsViewModel
             }
 
         val uiState: StateFlow<SettingsUiState> =
-            combine(baseUiState, insightsSettings, dashboardSettings) { base, insights, dashboard ->
-                base.copy(insightsSettings = insights, dashboardSettings = dashboard)
+            combine(baseUiState, insightsSettings, dashboardSettings, duplicatesSettings) { base, insights, dashboard, duplicates ->
+                base.copy(insightsSettings = insights, dashboardSettings = dashboard, duplicatesSettings = duplicates)
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), SettingsUiState())
 
         fun setAppearanceMode(mode: AppearanceMode) {
@@ -119,6 +127,10 @@ class SettingsViewModel
 
         fun setLowStorageThresholdMb(mb: Int) {
             viewModelScope.launch { preferencesRepository.setLowStorageThresholdMb(mb) }
+        }
+
+        fun setAutoDuplicateScanEnabled(enabled: Boolean) {
+            viewModelScope.launch { preferencesRepository.setAutoDuplicateScanEnabled(enabled) }
         }
 
         fun refreshPermissionsStatus() {

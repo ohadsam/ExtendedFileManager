@@ -21,13 +21,15 @@ import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 /**
- * Two-stage duplicate finder over every granted tree -- see docs/PLAN.md Phase 6. Stage one
- * (cheap): group by file size, since files of different sizes can never be identical. Stage
- * two (still cheap): hash only the first few KB of each same-size candidate to eliminate most
- * false positives without reading whole files. Stage three (expensive, so it only runs on
- * survivors of stage two): a full streaming SHA-256 to actually confirm content equality.
- * [scan] always rebuilds from scratch -- simpler and safer than patching stale results in
- * place, matching the same trade-off Phase 5's search index makes.
+ * Two-stage duplicate finder over every granted tree, or (via [scan]'s `scopeUri`) just one of
+ * them -- see docs/PLAN.md Phase 6. Stage one (cheap): group by file size, since files of
+ * different sizes can never be identical. Stage two (still cheap): hash only the first few KB
+ * of each same-size candidate to eliminate most false positives without reading whole files.
+ * Stage three (expensive, so it only runs on survivors of stage two): a full streaming SHA-256
+ * to actually confirm content equality. [scan] always rebuilds its own results from scratch --
+ * simpler and safer than patching stale results in place, matching the same trade-off Phase 5's
+ * search index makes -- but only within whatever it actually re-scanned, so a scoped scan can
+ * never discard a wider scan's earlier results for folders it didn't touch.
  */
 class DuplicateScanRepository
     @Inject
@@ -44,14 +46,18 @@ class DuplicateScanRepository
                 entities.toDuplicateGroups().map { group -> group.copy(files = group.files.map { it.enrich(snapshot) }) }
             }
 
-        suspend fun scan(onProgress: (ScanProgress) -> Unit): Int =
+        /** [scopeUri] restricts the scan to one granted folder's subtree instead of every granted folder. */
+        suspend fun scan(
+            scopeUri: Uri? = null,
+            onProgress: (ScanProgress) -> Unit,
+        ): Int =
             withContext(Dispatchers.IO) {
-                val allFiles = collectAllFiles()
+                val allFiles = collectAllFiles(scopeUri)
                 val sizeCandidates = candidateSizeGroups(allFiles).flatten()
                 val partialGroups = hashAndGroup(sizeCandidates, ScanPhase.COMPARING, onProgress) { uri -> partialHash(context, uri) }
                 val fullCandidates = partialGroups.flatMap { (_, files) -> files }
                 val finalGroups = hashAndGroup(fullCandidates, ScanPhase.VERIFYING, onProgress) { uri -> fullHash(context, uri) }
-                persistResults(finalGroups)
+                persistResults(allFiles, finalGroups)
                 finalGroups.sumOf { (_, files) -> files.size }
             }
 
@@ -69,9 +75,10 @@ class DuplicateScanRepository
             duplicateFileDao.deleteByUri(entry.uri.toString())
         }
 
-        private suspend fun collectAllFiles(): List<FileEntryEntity> {
+        private suspend fun collectAllFiles(scopeUri: Uri?): List<FileEntryEntity> {
             val out = mutableListOf<FileEntryEntity>()
-            documentTreeAccessManager.grantedTreeUris().forEach { root -> collectFiles(root, out) }
+            val roots = scopeUri?.let { listOf(it) } ?: documentTreeAccessManager.grantedTreeUris()
+            roots.forEach { root -> collectFiles(root, out) }
             return out
         }
 
@@ -98,8 +105,11 @@ class DuplicateScanRepository
             return groupDuplicateCandidates(hashed)
         }
 
-        private suspend fun persistResults(groups: List<Pair<String, List<FileEntryEntity>>>) {
+        private suspend fun persistResults(
+            scannedFiles: List<FileEntryEntity>,
+            groups: List<Pair<String, List<FileEntryEntity>>>,
+        ) {
             val entries = groups.flatMap { (hash, files) -> files.map { file -> file.toDuplicateEntity(hash) } }
-            duplicateFileDao.replaceAll(entries)
+            duplicateFileDao.replaceWithinScope(scannedFiles.map { it.uri }, entries)
         }
     }

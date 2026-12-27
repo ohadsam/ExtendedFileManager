@@ -89,6 +89,7 @@ fun DuplicatesScreen(
             DuplicatesTopBar(
                 onOpenDrawer = onOpenDrawer,
                 runState = uiState.runState,
+                scanRoots = viewModel.scanRoots(),
                 onScan = viewModel::startScan,
                 onCancel = viewModel::cancelScan,
             )

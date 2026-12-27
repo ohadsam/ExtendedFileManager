@@ -12,6 +12,9 @@ data class ScanProgress(
 )
 
 internal const val SCAN_WORK_NAME = "duplicate_scan"
+internal const val AUTO_SCAN_WORK_NAME = "auto_duplicate_scan"
+internal const val AUTO_SCAN_TAG = "auto_duplicate_scan_tag"
+internal const val KEY_SCOPE_URI = "scopeUri"
 internal const val KEY_RESULT_COUNT = "resultCount"
 private const val KEY_PHASE = "phase"
 private const val KEY_CURRENT = "current"

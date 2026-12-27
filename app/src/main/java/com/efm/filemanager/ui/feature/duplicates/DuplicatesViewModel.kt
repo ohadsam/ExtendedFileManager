@@ -1,14 +1,19 @@
 package com.efm.filemanager.ui.feature.duplicates
 
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.work.Data
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
+import androidx.work.workDataOf
+import com.efm.filemanager.data.documenttree.DocumentTreeAccessManager
 import com.efm.filemanager.data.documenttree.LockedFileException
 import com.efm.filemanager.data.duplicates.DuplicateScanRepository
 import com.efm.filemanager.data.duplicates.DuplicateScanWorker
+import com.efm.filemanager.data.duplicates.KEY_SCOPE_URI
 import com.efm.filemanager.data.duplicates.SCAN_WORK_NAME
 import com.efm.filemanager.data.duplicates.ScanProgress
 import com.efm.filemanager.data.duplicates.toScanProgress
@@ -42,6 +47,12 @@ sealed interface DuplicatesEvent {
     data object OperationFailed : DuplicatesEvent
 }
 
+/** One granted folder, offered as a scan-scope choice alongside the always-available "every granted folder". */
+data class ScanRoot(
+    val uri: Uri,
+    val label: String,
+)
+
 @HiltViewModel
 class DuplicatesViewModel
     @Inject
@@ -51,6 +62,7 @@ class DuplicatesViewModel
         private val vaultRepository: VaultRepository,
         private val previewSessionHolder: PreviewSessionHolder,
         private val screenMetadataSupport: ScreenMetadataSupport,
+        private val documentTreeAccessManager: DocumentTreeAccessManager,
     ) : ViewModel() {
         private val _events = MutableSharedFlow<DuplicatesEvent>()
         val events: SharedFlow<DuplicatesEvent> = _events.asSharedFlow()
@@ -74,14 +86,20 @@ class DuplicatesViewModel
                 emptyList(),
             )
 
-        fun startScan() {
-            val request = OneTimeWorkRequestBuilder<DuplicateScanWorker>().build()
+        /** [scopeUri] null scans every granted folder; non-null restricts the scan to just that one. */
+        fun startScan(scopeUri: Uri? = null) {
+            val inputData = scopeUri?.let { workDataOf(KEY_SCOPE_URI to it.toString()) } ?: Data.EMPTY
+            val request = OneTimeWorkRequestBuilder<DuplicateScanWorker>().setInputData(inputData).build()
             workManager.enqueueUniqueWork(SCAN_WORK_NAME, ExistingWorkPolicy.REPLACE, request)
         }
 
         fun cancelScan() {
             workManager.cancelUniqueWork(SCAN_WORK_NAME)
         }
+
+        /** Every folder the user has granted access to, for the scan-scope menu. */
+        fun scanRoots(): List<ScanRoot> =
+            documentTreeAccessManager.grantedTreeUris().map { uri -> ScanRoot(uri, documentTreeAccessManager.rootLabel(uri)) }
 
         fun deleteEntries(entries: List<FileEntry>) {
             viewModelScope.launch {
