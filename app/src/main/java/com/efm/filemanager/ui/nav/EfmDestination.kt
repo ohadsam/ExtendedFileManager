@@ -8,6 +8,7 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.ReceiptLong
+import androidx.compose.material.icons.filled.RestoreFromTrash
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
@@ -30,6 +31,7 @@ enum class EfmDestination(
     Insights("insights", R.string.nav_insights, Icons.Filled.Insights),
     Statistics("statistics", R.string.nav_statistics, Icons.Filled.BarChart),
     Vault("vault", R.string.nav_vault, Icons.Filled.Security),
+    Trash("trash", R.string.nav_trash, Icons.Filled.RestoreFromTrash),
     Logs("logs", R.string.nav_logs, Icons.Filled.ReceiptLong),
     Audit("audit", R.string.nav_audit, Icons.Filled.History),
     Settings("settings", R.string.nav_settings, Icons.Filled.Settings),

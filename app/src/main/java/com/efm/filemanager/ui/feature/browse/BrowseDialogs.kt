@@ -1,13 +1,24 @@
 package com.efm.filemanager.ui.feature.browse
 
 import android.content.Context
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.efm.filemanager.R
 import com.efm.filemanager.data.security.PathTraversalException
 import com.efm.filemanager.data.security.ProtectedPathException
@@ -113,6 +124,10 @@ internal fun BrowseDialogs(
 
         BrowseDialog.RENAME -> {
             RenameDialog(target = context.selectedEntries.firstOrNull(), viewModel = viewModel, onFinished = onFinished)
+        }
+
+        BrowseDialog.BATCH_RENAME -> {
+            BatchRenameDialog(entries = context.selectedEntries, viewModel = viewModel, onFinished = onFinished)
         }
 
         BrowseDialog.DELETE -> {
@@ -261,6 +276,52 @@ private fun RenameDialog(
             onFinished()
         },
         onDismiss = onFinished,
+    )
+}
+
+/** Find/replace across every selected entry's name at once, not a single shared new name -- see [BrowseViewModel.batchRename]. */
+@Composable
+private fun BatchRenameDialog(
+    entries: List<FileEntry>,
+    viewModel: BrowseViewModel,
+    onFinished: () -> Unit,
+) {
+    var find by remember { mutableStateOf("") }
+    var replace by remember { mutableStateOf("") }
+
+    AlertDialog(
+        onDismissRequest = onFinished,
+        title = { Text(stringResource(R.string.batch_rename_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = find,
+                    onValueChange = { find = it },
+                    label = { Text(stringResource(R.string.batch_rename_find_label)) },
+                    singleLine = true,
+                )
+                OutlinedTextField(
+                    value = replace,
+                    onValueChange = { replace = it },
+                    label = { Text(stringResource(R.string.batch_rename_replace_label)) },
+                    singleLine = true,
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    viewModel.batchRename(entries, find, replace)
+                    onFinished()
+                },
+                enabled = find.isNotEmpty(),
+            ) {
+                Text(stringResource(R.string.rename_confirm))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onFinished) { Text(stringResource(R.string.close)) }
+        },
     )
 }
 

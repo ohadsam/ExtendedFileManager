@@ -13,6 +13,7 @@ import com.efm.filemanager.data.trash.TrashedFileEntity
 import com.efm.filemanager.domain.model.FileEntry
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 import timber.log.Timber
 import javax.inject.Inject
@@ -76,6 +77,28 @@ class FileOperationsRepository
                 documentTreeRepository.refresh(parentUri)
             }
 
+        /**
+         * [rename]'s batch-safe counterpart: a single deliberate rename failing on a name collision
+         * is the right behavior (the user picked that exact name), but a find/replace applied across
+         * many files at once can easily produce the same new name twice by accident -- so this one
+         * auto-numbers via the same [uniqueNameIn] helper [copyRecursively] already uses for its own
+         * collision avoidance, rather than failing the whole batch partway through.
+         */
+        suspend fun renameAvoidingCollision(
+            entry: FileEntry,
+            parentUri: Uri,
+            desiredName: String,
+        ): Result<Unit> =
+            runOperation(AuditAction.RENAME, entry.name, entry.uri, detail = desiredName) {
+                PathGuard.checkAllowed(entry.uri)
+                PathGuard.checkNameAllowed(desiredName)
+                val parent = requireTreeDocument(context, parentUri)
+                val finalName = uniqueNameIn(parent, desiredName)
+                val document = requireSingleDocument(context, entry.uri)
+                require(document.renameTo(finalName)) { "Could not rename ${entry.name}" }
+                documentTreeRepository.refresh(parentUri)
+            }
+
         suspend fun delete(
             entry: FileEntry,
             parentUri: Uri,
@@ -123,6 +146,22 @@ class FileOperationsRepository
                 moveDocument(context, trashUri, trashFolderUri, originalParentUri)
                 trashedFileDao.delete(trashed)
                 documentTreeRepository.refresh(originalParentUri)
+            }
+        }
+
+        /** Every `.efm_trash` entry app-wide, newest-first -- a Trash screen's one data source. */
+        fun observeTrashedFiles(): Flow<List<TrashedFileEntity>> = trashedFileDao.observeAll()
+
+        /** [restore]'s permanent counterpart: removes the trashed document for good instead of moving it back. */
+        suspend fun permanentlyDelete(trashedFileId: Long): Result<Unit> {
+            val trashed =
+                trashedFileDao.getById(trashedFileId)
+                    ?: return Result.failure(IllegalStateException("Nothing to delete"))
+            val trashUri = Uri.parse(trashed.trashUri)
+            return runOperation(AuditAction.DELETE, trashed.originalName, trashUri, detail = "permanent") {
+                PathGuard.checkAllowed(trashUri)
+                require(requireSingleDocument(context, trashUri).delete()) { "Could not permanently delete ${trashed.originalName}" }
+                trashedFileDao.delete(trashed)
             }
         }
 

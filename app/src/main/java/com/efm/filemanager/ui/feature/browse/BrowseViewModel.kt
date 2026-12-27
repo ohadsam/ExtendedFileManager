@@ -215,6 +215,25 @@ class BrowseViewModel
             newName: String,
         ) = runAgainstCurrentFolder { parentUri -> fileOperationsRepository.rename(entry, parentUri, newName) }
 
+        /** Entries whose name doesn't contain [find] are left untouched rather than failed or skipped with an error. */
+        fun batchRename(
+            entries: List<FileEntry>,
+            find: String,
+            replace: String,
+        ) {
+            val parentUri = currentParentUri() ?: return
+            viewModelScope.launch {
+                val results =
+                    entries
+                        .filter { it.name.contains(find) }
+                        .associateWith { entry ->
+                            fileOperationsRepository.renameAvoidingCollision(entry, parentUri, entry.name.replace(find, replace))
+                        }
+                val failureCause = results.values.firstOrNull { it.isFailure }?.exceptionOrNull()
+                if (failureCause != null) _events.emit(BrowseEvent.OperationFailed(failureCause))
+            }
+        }
+
         fun deleteEntries(entries: List<FileEntry>) {
             val parentUri = currentParentUri() ?: return
             viewModelScope.launch {

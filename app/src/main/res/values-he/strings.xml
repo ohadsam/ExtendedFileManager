@@ -128,6 +128,15 @@
     <string name="logs_filter_warn">אזהרות ומעלה</string>
     <string name="logs_filter_error">שגיאות בלבד</string>
 
+    <string name="nav_trash">אשפה</string>
+    <string name="trash_empty_state">האשפה ריקה</string>
+    <string name="trash_restore_action">שחזור</string>
+    <string name="trash_delete_forever_action">מחיקה לצמיתות</string>
+    <string name="trash_delete_forever_confirm_title">למחוק לצמיתות?</string>
+    <string name="trash_delete_forever_confirm_message">למחוק לצמיתות את \"%s\"? לא ניתן לבטל פעולה זו.</string>
+    <string name="trash_empty_all_action">ריקון האשפה</string>
+    <string name="trash_empty_all_confirm_message">למחוק לצמיתות את כל %d הפריטים באשפה? לא ניתן לבטל פעולה זו.</string>
+
     <string name="nav_audit">יומן ביקורת</string>
     <string name="audit_section">יומן ביקורת</string>
     <string name="audit_subtitle">הצגת כל פעולות הקבצים שהאפליקציה ביצעה</string>
@@ -164,6 +173,10 @@
 
     <string name="rename_title">שינוי שם</string>
     <string name="rename_confirm">שנה שם</string>
+
+    <string name="batch_rename_title">שינוי שם קבוצתי</string>
+    <string name="batch_rename_find_label">חיפוש</string>
+    <string name="batch_rename_replace_label">החלפה ב-</string>
 
     <string name="delete_confirm_title">למחוק?</string>
     <string name="delete_confirm_message">למחוק %d פריטים? ניתן לבטל מיד לאחר מכן.</string>

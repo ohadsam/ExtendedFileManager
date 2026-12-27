@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.36.0 (2026-12-27)
+
+- Browse: a new "Batch rename" action (multi-select, 2+ items) finds
+  and replaces across every selected name at once, auto-numbering any
+  collision instead of failing the whole batch partway through.
+- Added a Trash screen (new drawer entry) listing every soft-deleted
+  file app-wide, with per-item restore / delete-forever and an
+  "Empty trash" action -- the only way out of `.efm_trash` before this
+  was undoing the delete right after it happened.
+
 ## v0.35.0 (2026-12-27)
 
 - Dashboard: two new widgets -- Quick actions (Duplicates/Vault/Search/
