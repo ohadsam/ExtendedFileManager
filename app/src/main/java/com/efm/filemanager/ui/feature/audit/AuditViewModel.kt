@@ -35,7 +35,7 @@ class AuditViewModel
         private val _searchQuery = MutableStateFlow("")
         val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
 
-        val filterSelection: StateFlow<AuditFilterSelection> =
+        internal val filterSelection: StateFlow<AuditFilterSelection> =
             combine(
                 statusFilter,
                 dateRangeFilter,
@@ -66,7 +66,7 @@ class AuditViewModel
                 .map { AuditHashChain.findFirstBrokenLink(it) }
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
-        fun setFilterSelection(selection: AuditFilterSelection) {
+        internal fun setFilterSelection(selection: AuditFilterSelection) {
             statusFilter.value = selection.status
             dateRangeFilter.value = selection.dateRange
             actionFilter.value = selection.action

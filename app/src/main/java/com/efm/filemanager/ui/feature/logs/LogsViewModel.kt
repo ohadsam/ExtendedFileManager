@@ -33,7 +33,7 @@ class LogsViewModel
 
         private val allEntries = logRepository.observeAll()
 
-        val filterSelection: StateFlow<LogsFilterSelection> =
+        internal val filterSelection: StateFlow<LogsFilterSelection> =
             combine(priorityFilter, dateRangeFilter) { priority, dateRange -> LogsFilterSelection(priority, dateRange) }
                 .stateIn(
                     viewModelScope,
@@ -54,7 +54,7 @@ class LogsViewModel
         val hasEntries: StateFlow<Boolean> =
             allEntries.map { it.isNotEmpty() }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), false)
 
-        fun setFilterSelection(selection: LogsFilterSelection) {
+        internal fun setFilterSelection(selection: LogsFilterSelection) {
             priorityFilter.value = selection.priority
             dateRangeFilter.value = selection.dateRange
         }
