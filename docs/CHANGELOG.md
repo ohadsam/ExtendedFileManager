@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.40.0 (2026-12-27)
+
+- Preview: double-tap an image to zoom in/out (in addition to the
+  existing pinch-zoom/pan).
+- Preview: images can now be edited in place -- rotate in 90° steps,
+  or "crop to view" (whatever the current pinch-zoom/pan framing shows
+  is what gets cropped) -- with a Save/Cancel flow that writes the
+  result back to the same file.
+- Preview: multi-page PDFs now show a page-thumbnail strip below the
+  main scrolling view; tap a thumbnail to jump to that page.
+- Preview: added a slideshow play/pause toggle that auto-advances
+  through a multi-file session every few seconds.
+
 ## v0.39.0 (2026-12-27)
 
 - Search results now bold the matching substring in each file's name.

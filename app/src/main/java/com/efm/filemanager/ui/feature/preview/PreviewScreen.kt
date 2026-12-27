@@ -11,8 +11,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Crop
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -27,6 +30,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,6 +47,8 @@ import com.efm.filemanager.R
 import com.efm.filemanager.domain.model.FavoriteCollection
 import com.efm.filemanager.domain.model.FileEntry
 import com.efm.filemanager.domain.model.FileTag
+import com.efm.filemanager.domain.model.PreviewType
+import com.efm.filemanager.domain.model.previewType
 import com.efm.filemanager.ui.components.ConfirmDangerousActionDialog
 import com.efm.filemanager.ui.components.FavoriteCollectionPickerDialog
 import com.efm.filemanager.ui.components.MetadataMenuItems
@@ -50,6 +56,7 @@ import com.efm.filemanager.ui.components.MetadataQuickActions
 import com.efm.filemanager.ui.components.ShareLauncher
 import com.efm.filemanager.ui.components.TagPickerDialog
 import com.efm.filemanager.ui.feature.filedetails.FileDetailsSheet
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
@@ -67,6 +74,8 @@ fun PreviewScreen(
     }
 }
 
+private const val SLIDESHOW_INTERVAL_MS = 3_000L
+
 /** [PreviewContent]'s own transient UI state -- kept off its composable's stack to keep the function short. */
 private class PreviewUiFlags {
     var tagPickerVisible by mutableStateOf(false)
@@ -74,6 +83,12 @@ private class PreviewUiFlags {
     var collectionPickerVisible by mutableStateOf(false)
     var addToVaultConfirmVisible by mutableStateOf(false)
     var shareVisible by mutableStateOf(false)
+    var editingEntry by mutableStateOf<FileEntry?>(null)
+    var isSlideshowPlaying by mutableStateOf(false)
+
+    // Bumped whenever the image editor overwrites a uri's bytes in place, so [ImagePreview]'s
+    // Coil request key changes and the stale cached bitmap isn't shown after returning from Edit.
+    var editVersion by mutableIntStateOf(0)
 }
 
 private data class PreviewContentState(
@@ -112,15 +127,37 @@ private fun PreviewContent(
         }
     }
 
-    PreviewScaffold(PreviewContentState(session, pagerState, selectedUris, flags, snackbarHostState, onNavigateBack, viewModel))
+    LaunchedEffect(flags.isSlideshowPlaying) {
+        if (!flags.isSlideshowPlaying) return@LaunchedEffect
+        while (true) {
+            delay(SLIDESHOW_INTERVAL_MS)
+            val next = (pagerState.currentPage + 1) % session.entries.size
+            pagerState.animateScrollToPage(next)
+        }
+    }
 
-    PreviewDialogsSection(
-        flags = flags,
-        session = session,
-        selectedUris = selectedUris,
-        viewModel = viewModel,
-        onOpenManageTags = onOpenManageTags,
-    )
+    val editingEntry = flags.editingEntry
+    if (editingEntry != null) {
+        PreviewImageEditor(
+            entry = editingEntry,
+            viewModel = viewModel,
+            onDismiss = { flags.editingEntry = null },
+            onSaved = {
+                flags.editingEntry = null
+                flags.editVersion += 1
+            },
+        )
+    } else {
+        PreviewScaffold(PreviewContentState(session, pagerState, selectedUris, flags, snackbarHostState, onNavigateBack, viewModel))
+
+        PreviewDialogsSection(
+            flags = flags,
+            session = session,
+            selectedUris = selectedUris,
+            viewModel = viewModel,
+            onOpenManageTags = onOpenManageTags,
+        )
+    }
 }
 
 @Composable
@@ -156,9 +193,7 @@ private fun PreviewScaffold(state: PreviewContentState) {
     Scaffold(
         topBar = {
             PreviewTopBar(
-                session = state.session,
-                pagerState = state.pagerState,
-                selectedUris = state.selectedUris,
+                state = state,
                 callbacks =
                     PreviewTopBarCallbacks(
                         onNavigateBack = state.onNavigateBack,
@@ -168,7 +203,6 @@ private fun PreviewScaffold(state: PreviewContentState) {
                         onAddToVault = { state.flags.addToVaultConfirmVisible = true },
                         onShare = { state.flags.shareVisible = true },
                     ),
-                viewModel = state.viewModel,
             )
         },
         snackbarHost = { SnackbarHost(state.snackbarHostState) },
@@ -181,6 +215,7 @@ private fun PreviewScaffold(state: PreviewContentState) {
             PreviewPage(
                 entry = entry,
                 onLongPress = { if (state.selectedUris.isEmpty()) state.selectedUris.add(entry.uri) },
+                editVersion = state.flags.editVersion,
             )
         }
     }
@@ -300,16 +335,46 @@ private data class PreviewTopBarCallbacks(
     val onShare: () -> Unit,
 )
 
+private data class PreviewNormalTopBarActions(
+    val onStartSelection: () -> Unit,
+    val onEdit: (() -> Unit)?,
+    val isSlideshowPlaying: Boolean,
+    val onToggleSlideshow: (() -> Unit)?,
+)
+
+/** Extracted from [PreviewTopBar] to stay under detekt's `LongMethod` threshold. */
+private fun previewNormalTopBarActions(
+    state: PreviewContentState,
+    currentEntry: FileEntry?,
+): PreviewNormalTopBarActions {
+    val entryCount = state.session.entries.size
+    return PreviewNormalTopBarActions(
+        onStartSelection = { currentEntry?.let { state.selectedUris.add(it.uri) } },
+        onEdit =
+            if (currentEntry?.previewType() == PreviewType.IMAGE) {
+                { state.flags.editingEntry = currentEntry }
+            } else {
+                null
+            },
+        isSlideshowPlaying = state.flags.isSlideshowPlaying,
+        onToggleSlideshow =
+            if (entryCount > 1) {
+                { state.flags.isSlideshowPlaying = !state.flags.isSlideshowPlaying }
+            } else {
+                null
+            },
+    )
+}
+
 @Composable
 private fun PreviewTopBar(
-    session: PreviewSession,
-    pagerState: PagerState,
-    selectedUris: SnapshotStateList<Uri>,
+    state: PreviewContentState,
     callbacks: PreviewTopBarCallbacks,
-    viewModel: PreviewViewModel,
 ) {
     val scope = rememberCoroutineScope()
-    val currentEntry = session.entries.getOrNull(pagerState.currentPage)
+    val session = state.session
+    val selectedUris = state.selectedUris
+    val currentEntry = session.entries.getOrNull(state.pagerState.currentPage)
     val currentUri = currentEntry?.uri
     val currentSelected = currentUri != null && selectedUris.contains(currentUri)
 
@@ -317,7 +382,7 @@ private fun PreviewTopBar(
         PreviewNormalTopBar(
             title = currentEntry?.name.orEmpty(),
             onNavigateBack = callbacks.onNavigateBack,
-            onStartSelection = { currentEntry?.let { selectedUris.add(it.uri) } },
+            actions = previewNormalTopBarActions(state, currentEntry),
         )
     } else {
         val actions =
@@ -327,15 +392,15 @@ private fun PreviewTopBar(
                 onAddTag = callbacks.onAddTag,
                 onToggleFavorite = {
                     val entries = session.entries.filter { it.uri in selectedUris }
-                    if (viewModel.metadataActions.willFavorite(entries)) {
+                    if (state.viewModel.metadataActions.willFavorite(entries)) {
                         callbacks.onNeedsFavoriteCollection()
                     } else {
-                        scope.launch { viewModel.metadataActions.toggleFavorite(entries) }
+                        scope.launch { state.viewModel.metadataActions.toggleFavorite(entries) }
                     }
                 },
                 onToggleLock = {
                     val entries = session.entries.filter { it.uri in selectedUris }
-                    scope.launch { viewModel.metadataActions.toggleLock(entries) }
+                    scope.launch { state.viewModel.metadataActions.toggleLock(entries) }
                 },
                 onAddToVault = callbacks.onAddToVault,
                 onShare = callbacks.onShare,
@@ -384,7 +449,7 @@ private fun toggleSelection(
 private fun PreviewNormalTopBar(
     title: String,
     onNavigateBack: () -> Unit,
-    onStartSelection: () -> Unit,
+    actions: PreviewNormalTopBarActions,
 ) {
     TopAppBar(
         navigationIcon = {
@@ -394,7 +459,21 @@ private fun PreviewNormalTopBar(
         },
         title = { Text(text = title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         actions = {
-            IconButton(onClick = onStartSelection) {
+            val onEdit = actions.onEdit
+            if (onEdit != null) {
+                IconButton(onClick = onEdit) {
+                    Icon(Icons.Filled.Crop, contentDescription = stringResource(R.string.preview_edit_title))
+                }
+            }
+            val onToggleSlideshow = actions.onToggleSlideshow
+            if (onToggleSlideshow != null) {
+                IconButton(onClick = onToggleSlideshow) {
+                    val icon = if (actions.isSlideshowPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow
+                    val label = if (actions.isSlideshowPlaying) R.string.preview_slideshow_pause else R.string.preview_slideshow_play
+                    Icon(icon, contentDescription = stringResource(label))
+                }
+            }
+            IconButton(onClick = actions.onStartSelection) {
                 Icon(Icons.Filled.RadioButtonUnchecked, contentDescription = stringResource(R.string.preview_select))
             }
         },

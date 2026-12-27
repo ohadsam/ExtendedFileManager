@@ -246,6 +246,13 @@
 
     <string name="preview_pdf_failed">Couldn\'t open this PDF</string>
     <string name="preview_unsupported">No preview available for this file</string>
+    <string name="preview_pdf_page">Page %d</string>
+    <string name="preview_edit_title">Edit image</string>
+    <string name="preview_edit_save">Save changes</string>
+    <string name="preview_edit_rotate">Rotate</string>
+    <string name="preview_edit_crop">Crop to view</string>
+    <string name="preview_slideshow_play">Start slideshow</string>
+    <string name="preview_slideshow_pause">Pause slideshow</string>
 
     <string name="tag_preset_important">Important</string>
     <string name="tag_preset_work">Work</string>
