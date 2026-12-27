@@ -352,7 +352,12 @@
     <string name="vault_wrong_password">Incorrect password</string>
     <string name="vault_passwords_dont_match">Passwords don\'t match</string>
     <string name="vault_empty">The vault is empty</string>
+    <string name="vault_no_search_results">No vault items match your search</string>
     <string name="vault_lock_action">Lock vault</string>
+    <string name="vault_auto_lock_action">Auto-lock after…</string>
+    <string name="vault_auto_lock_dialog_title">Auto-lock Vault after</string>
+    <string name="vault_auto_lock_never">Never</string>
+    <string name="vault_auto_lock_minutes">%d minute(s) of inactivity</string>
     <string name="vault_remove_confirm_title">Remove from vault?</string>
     <string name="vault_remove_confirm_message">Permanently delete %d item(s) from the vault? This can\'t be undone.</string>
     <string name="vault_remove_confirm_button">Remove</string>

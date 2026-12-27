@@ -21,6 +21,7 @@ private const val DEFAULT_ADVISOR_MIN_SIZE_MB = 100
 private const val DEFAULT_ADVISOR_UNUSED_MONTHS = 6
 private const val DEFAULT_STAGED_REVIEW_DAYS = 30
 private const val DEFAULT_LOW_STORAGE_THRESHOLD_MB = 1_000
+private const val DEFAULT_VAULT_AUTO_LOCK_MINUTES = 5
 private const val RECENT_SEARCH_LIMIT = 8
 
 /** A control character no on-screen keyboard can type, so it's safe to join/split free-text search queries on. */
@@ -92,6 +93,10 @@ class PreferencesRepository
         val recentSearches: Flow<List<String>> =
             context.dataStore.data.map { prefs -> prefs[RECENT_SEARCHES_KEY]?.toRecentSearchList() ?: emptyList() }
 
+        /** Vault's own idle auto-lock timer, in minutes -- 0 means "Never" (off). */
+        val vaultAutoLockMinutes: Flow<Int> =
+            context.dataStore.data.map { prefs -> prefs[VAULT_AUTO_LOCK_MINUTES_KEY] ?: DEFAULT_VAULT_AUTO_LOCK_MINUTES }
+
         suspend fun setAppearanceMode(mode: AppearanceMode) {
             context.dataStore.edit { prefs -> prefs[APPEARANCE_MODE_KEY] = mode.name }
         }
@@ -158,6 +163,10 @@ class PreferencesRepository
             context.dataStore.edit { prefs -> prefs.remove(RECENT_SEARCHES_KEY) }
         }
 
+        suspend fun setVaultAutoLockMinutes(minutes: Int) {
+            context.dataStore.edit { prefs -> prefs[VAULT_AUTO_LOCK_MINUTES_KEY] = minutes }
+        }
+
         private companion object {
             val APPEARANCE_MODE_KEY: Preferences.Key<String> = stringPreferencesKey("appearance_mode")
             val DYNAMIC_COLOR_KEY: Preferences.Key<Boolean> = booleanPreferencesKey("dynamic_color_enabled")
@@ -173,6 +182,7 @@ class PreferencesRepository
             val LOW_STORAGE_THRESHOLD_MB_KEY: Preferences.Key<Int> = intPreferencesKey("low_storage_threshold_mb")
             val AUTO_DUPLICATE_SCAN_ENABLED_KEY: Preferences.Key<Boolean> = booleanPreferencesKey("auto_duplicate_scan_enabled")
             val RECENT_SEARCHES_KEY: Preferences.Key<String> = stringPreferencesKey("recent_searches")
+            val VAULT_AUTO_LOCK_MINUTES_KEY: Preferences.Key<Int> = intPreferencesKey("vault_auto_lock_minutes")
         }
     }
 
