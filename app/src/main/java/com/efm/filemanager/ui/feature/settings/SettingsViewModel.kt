@@ -1,22 +1,35 @@
 package com.efm.filemanager.ui.feature.settings
 
+import android.net.Uri
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.efm.filemanager.data.documenttree.DocumentTreeAccessManager
 import com.efm.filemanager.data.prefs.PreferencesRepository
+import com.efm.filemanager.data.prefs.SettingsBackupRepository
 import com.efm.filemanager.domain.model.AppearanceMode
 import com.efm.filemanager.domain.model.ViewMode
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+
+sealed interface SettingsEvent {
+    data object BackupExported : SettingsEvent
+
+    data object BackupImported : SettingsEvent
+
+    data object BackupImportFailed : SettingsEvent
+}
 
 data class StorageAdvisorSettingsState(
     val minSizeMb: Int = 100,
@@ -54,8 +67,12 @@ class SettingsViewModel
     constructor(
         private val preferencesRepository: PreferencesRepository,
         private val documentTreeAccessManager: DocumentTreeAccessManager,
+        private val settingsBackupRepository: SettingsBackupRepository,
     ) : ViewModel() {
         private val grantedFolderCount = MutableStateFlow(currentGrantedFolderCount())
+
+        private val _events = MutableSharedFlow<SettingsEvent>()
+        val events: SharedFlow<SettingsEvent> = _events.asSharedFlow()
 
         private val advisorSettings =
             combine(
@@ -135,6 +152,20 @@ class SettingsViewModel
 
         fun refreshPermissionsStatus() {
             grantedFolderCount.value = currentGrantedFolderCount()
+        }
+
+        fun exportBackup(uri: Uri) {
+            viewModelScope.launch {
+                settingsBackupRepository.exportTo(uri)
+                _events.emit(SettingsEvent.BackupExported)
+            }
+        }
+
+        fun importBackup(uri: Uri) {
+            viewModelScope.launch {
+                val succeeded = settingsBackupRepository.importFrom(uri)
+                _events.emit(if (succeeded) SettingsEvent.BackupImported else SettingsEvent.BackupImportFailed)
+            }
         }
 
         fun currentLanguageOption(): LanguageOption =

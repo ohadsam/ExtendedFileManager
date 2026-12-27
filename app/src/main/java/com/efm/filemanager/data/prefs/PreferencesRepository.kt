@@ -12,6 +12,7 @@ import com.efm.filemanager.domain.model.AppearanceMode
 import com.efm.filemanager.domain.model.ViewMode
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
@@ -22,6 +23,7 @@ private const val DEFAULT_ADVISOR_UNUSED_MONTHS = 6
 private const val DEFAULT_STAGED_REVIEW_DAYS = 30
 private const val DEFAULT_LOW_STORAGE_THRESHOLD_MB = 1_000
 private const val DEFAULT_VAULT_AUTO_LOCK_MINUTES = 5
+private const val DEFAULT_APP_LOCK_DELAY_MINUTES = 0
 private const val RECENT_SEARCH_LIMIT = 8
 
 /** A control character no on-screen keyboard can type, so it's safe to join/split free-text search queries on. */
@@ -97,6 +99,10 @@ class PreferencesRepository
         val vaultAutoLockMinutes: Flow<Int> =
             context.dataStore.data.map { prefs -> prefs[VAULT_AUTO_LOCK_MINUTES_KEY] ?: DEFAULT_VAULT_AUTO_LOCK_MINUTES }
 
+        /** How long the whole-app lock stays unlocked after backgrounding -- 0 means "Lock immediately" (the original, only behavior). */
+        val appLockDelayMinutes: Flow<Int> =
+            context.dataStore.data.map { prefs -> prefs[APP_LOCK_DELAY_MINUTES_KEY] ?: DEFAULT_APP_LOCK_DELAY_MINUTES }
+
         suspend fun setAppearanceMode(mode: AppearanceMode) {
             context.dataStore.edit { prefs -> prefs[APPEARANCE_MODE_KEY] = mode.name }
         }
@@ -167,6 +173,43 @@ class PreferencesRepository
             context.dataStore.edit { prefs -> prefs[VAULT_AUTO_LOCK_MINUTES_KEY] = minutes }
         }
 
+        suspend fun setAppLockDelayMinutes(minutes: Int) {
+            context.dataStore.edit { prefs -> prefs[APP_LOCK_DELAY_MINUTES_KEY] = minutes }
+        }
+
+        /** A point-in-time snapshot of every [SettingsBackup] field, for Settings' own export action. */
+        suspend fun exportSnapshot(): SettingsBackup =
+            SettingsBackup(
+                appearanceMode = appearanceMode.first(),
+                dynamicColorEnabled = dynamicColorEnabled.first(),
+                viewMode = viewMode.first(),
+                advisorMinSizeMb = advisorMinSizeMb.first(),
+                advisorUnusedMonths = advisorUnusedMonths.first(),
+                stagedReviewDays = stagedReviewDays.first(),
+                runDailyInsights = runDailyInsights.first(),
+                notifyMeEnabled = notifyMeEnabled.first(),
+                lowStorageThresholdMb = lowStorageThresholdMb.first(),
+                autoDuplicateScanEnabled = autoDuplicateScanEnabled.first(),
+                vaultAutoLockMinutes = vaultAutoLockMinutes.first(),
+                appLockDelayMinutes = appLockDelayMinutes.first(),
+            )
+
+        /** The exact inverse of [exportSnapshot] -- Settings' own import action. */
+        suspend fun restoreSnapshot(backup: SettingsBackup) {
+            setAppearanceMode(backup.appearanceMode)
+            setDynamicColorEnabled(backup.dynamicColorEnabled)
+            setViewMode(backup.viewMode)
+            setAdvisorMinSizeMb(backup.advisorMinSizeMb)
+            setAdvisorUnusedMonths(backup.advisorUnusedMonths)
+            setStagedReviewDays(backup.stagedReviewDays)
+            setRunDailyInsights(backup.runDailyInsights)
+            setNotifyMeEnabled(backup.notifyMeEnabled)
+            setLowStorageThresholdMb(backup.lowStorageThresholdMb)
+            setAutoDuplicateScanEnabled(backup.autoDuplicateScanEnabled)
+            setVaultAutoLockMinutes(backup.vaultAutoLockMinutes)
+            setAppLockDelayMinutes(backup.appLockDelayMinutes)
+        }
+
         private companion object {
             val APPEARANCE_MODE_KEY: Preferences.Key<String> = stringPreferencesKey("appearance_mode")
             val DYNAMIC_COLOR_KEY: Preferences.Key<Boolean> = booleanPreferencesKey("dynamic_color_enabled")
@@ -183,6 +226,7 @@ class PreferencesRepository
             val AUTO_DUPLICATE_SCAN_ENABLED_KEY: Preferences.Key<Boolean> = booleanPreferencesKey("auto_duplicate_scan_enabled")
             val RECENT_SEARCHES_KEY: Preferences.Key<String> = stringPreferencesKey("recent_searches")
             val VAULT_AUTO_LOCK_MINUTES_KEY: Preferences.Key<Int> = intPreferencesKey("vault_auto_lock_minutes")
+            val APP_LOCK_DELAY_MINUTES_KEY: Preferences.Key<Int> = intPreferencesKey("app_lock_delay_minutes")
         }
     }
 

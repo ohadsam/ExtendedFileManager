@@ -2,17 +2,22 @@ package com.efm.filemanager.ui.feature.applock
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.efm.filemanager.data.prefs.PreferencesRepository
 import com.efm.filemanager.data.security.AppLockRepository
 import com.efm.filemanager.data.security.AppLockState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+
+private const val STOP_TIMEOUT_MS = 5_000L
 
 sealed interface AppLockEvent {
     data object WrongPassword : AppLockEvent
@@ -34,12 +39,16 @@ class AppLockViewModel
     constructor(
         private val appLockRepository: AppLockRepository,
         private val appLockState: AppLockState,
+        private val preferencesRepository: PreferencesRepository,
     ) : ViewModel() {
         val isEnabled: StateFlow<Boolean> = appLockRepository.isEnabledFlow
         val isUnlocked: StateFlow<Boolean> = appLockState.isUnlocked
 
         private val _biometricEnabled = MutableStateFlow(appLockRepository.biometricEnabled)
         val biometricEnabled: StateFlow<Boolean> = _biometricEnabled.asStateFlow()
+
+        val delayMinutes: StateFlow<Int> =
+            preferencesRepository.appLockDelayMinutes.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), 0)
 
         private val _events = MutableSharedFlow<AppLockEvent>()
         val events: SharedFlow<AppLockEvent> = _events.asSharedFlow()
@@ -105,5 +114,16 @@ class AppLockViewModel
         /** The OS already authenticated the user via [androidx.biometric.BiometricPrompt] -- no password check needed here. */
         fun unlockWithBiometric() = appLockState.markUnlocked()
 
-        fun lockNow() = appLockState.lock()
+        fun setDelayMinutes(minutes: Int) {
+            viewModelScope.launch { preferencesRepository.setAppLockDelayMinutes(minutes) }
+        }
+
+        /** Call on every backgrounding ([androidx.lifecycle.DefaultLifecycleObserver.onStop]). */
+        fun onBackgrounded() {
+            appLockState.recordBackgrounded()
+            if (delayMinutes.value <= 0) appLockState.lock()
+        }
+
+        /** Call on every foreground resume ([androidx.lifecycle.DefaultLifecycleObserver.onStart]). */
+        fun checkLockAfterDelay() = appLockState.lockIfDelayElapsed(delayMinutes.value)
     }
