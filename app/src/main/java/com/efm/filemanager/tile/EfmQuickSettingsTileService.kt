@@ -49,7 +49,7 @@ class EfmQuickSettingsTileService : TileService() {
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK
                     putExtra(EXTRA_OPEN_DESTINATION, EfmDestination.Insights.route)
                 }
-            @Suppress("DEPRECATION")
+            @Suppress("DEPRECATION", "StartActivityAndCollapseDeprecated")
             startActivityAndCollapse(intent)
         }
     }
