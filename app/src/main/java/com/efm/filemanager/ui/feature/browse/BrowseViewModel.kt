@@ -296,10 +296,6 @@ class BrowseViewModel
             }
         }
 
-        /** The first failure that isn't [LockedFileException] -- that case already gets its own, more specific event. */
-        private fun firstOtherFailureCause(results: Collection<Result<*>>): Throwable? =
-            results.firstOrNull { it.isFailure && it.exceptionOrNull() !is LockedFileException }?.exceptionOrNull()
-
         private fun currentParentUri(): Uri? =
             _uiState.value.breadcrumbs
                 .lastOrNull()
@@ -322,3 +318,7 @@ class BrowseViewModel
                 }
         }
     }
+
+/** The first failure that isn't [LockedFileException] -- that case already gets its own, more specific event. */
+private fun firstOtherFailureCause(results: Collection<Result<*>>): Throwable? =
+    results.firstOrNull { it.isFailure && it.exceptionOrNull() !is LockedFileException }?.exceptionOrNull()

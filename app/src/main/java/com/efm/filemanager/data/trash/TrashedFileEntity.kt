@@ -4,9 +4,9 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 
 /**
- * One soft-deleted file/folder, tracked so an Undo snackbar (Phase 3) can move it back
- * to where it came from. There's no user-facing "Recently Deleted" browser yet -- that's
- * a future extra on top of this -- so an entry only ever leaves this table via undo.
+ * One soft-deleted file/folder. Tracked so an Undo snackbar (Phase 3) can move it back
+ * to where it came from, and surfaced app-wide by the Trash screen (`ui/feature/trash`)
+ * for restore or permanent delete at any later point, not just right after deletion.
  */
 @Entity(tableName = "trashed_files")
 data class TrashedFileEntity(
