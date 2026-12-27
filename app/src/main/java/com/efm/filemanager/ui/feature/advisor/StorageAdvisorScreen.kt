@@ -51,6 +51,7 @@ private class AdvisorScreenState {
     val selectedStagedUris = mutableStateListOf<Uri>()
     var showDeleteConfirm by mutableStateOf(false)
     var showStagedDeleteConfirm by mutableStateOf(false)
+    var showCleanUpAllConfirm by mutableStateOf(false)
 }
 
 @Composable
@@ -65,10 +66,18 @@ fun StorageAdvisorScreen(
     Scaffold(
         topBar = {
             StorageAdvisorTopBar(
-                onOpenDrawer = onOpenDrawer,
-                runState = uiState.runState,
-                onScan = viewModel::startScan,
-                onCancel = viewModel::cancelScan,
+                state =
+                    StorageAdvisorTopBarState(
+                        runState = uiState.runState,
+                        hasRecommendations = uiState.recommendations.isNotEmpty(),
+                    ),
+                actions =
+                    StorageAdvisorTopBarActions(
+                        onOpenDrawer = onOpenDrawer,
+                        onScan = viewModel::startScan,
+                        onCancel = viewModel::cancelScan,
+                        onCleanUpAll = { state.showCleanUpAllConfirm = true },
+                    ),
             )
         },
         floatingActionButton = { AdvisorScreenFab(state = state, uiState = uiState, viewModel = viewModel) },
@@ -189,6 +198,17 @@ private fun AdvisorScreenDialogs(
             onDismiss = { state.showStagedDeleteConfirm = false },
         )
     }
+    if (state.showCleanUpAllConfirm) {
+        AdvisorCleanUpAllConfirmDialog(
+            count = uiState.recommendations.distinctBy { it.entry.uri }.size,
+            onConfirm = {
+                viewModel.deleteRecommendations(uiState.recommendations)
+                state.selectedKeys.clear()
+                state.showCleanUpAllConfirm = false
+            },
+            onDismiss = { state.showCleanUpAllConfirm = false },
+        )
+    }
 }
 
 @Composable
@@ -258,6 +278,21 @@ private fun AdvisorDeleteConfirmDialog(
         title = stringResource(R.string.delete_confirm_title),
         message = stringResource(R.string.delete_confirm_message, entries.size),
         confirmLabel = stringResource(R.string.delete_confirm_button),
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
+    )
+}
+
+@Composable
+private fun AdvisorCleanUpAllConfirmDialog(
+    count: Int,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    ConfirmDangerousActionDialog(
+        title = stringResource(R.string.storage_advisor_clean_up_confirm_title),
+        message = stringResource(R.string.storage_advisor_clean_up_confirm_message, count),
+        confirmLabel = stringResource(R.string.storage_advisor_clean_up_action),
         onConfirm = onConfirm,
         onDismiss = onDismiss,
     )

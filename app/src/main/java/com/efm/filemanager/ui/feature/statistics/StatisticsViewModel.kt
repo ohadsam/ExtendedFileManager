@@ -1,11 +1,15 @@
 package com.efm.filemanager.ui.feature.statistics
 
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.efm.filemanager.data.advisor.StorageAdvisorRepository
 import com.efm.filemanager.data.audit.AuditRepository
+import com.efm.filemanager.data.audit.operationsPerDay
 import com.efm.filemanager.data.duplicates.DuplicateScanRepository
+import com.efm.filemanager.data.statistics.StatisticsExportRepository
 import com.efm.filemanager.data.statistics.StatisticsRepository
+import com.efm.filemanager.data.statistics.toCsv
 import com.efm.filemanager.domain.model.StorageStats
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,6 +21,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 private const val STOP_TIMEOUT_MS = 5_000L
+private const val OPERATIONS_TREND_DAYS = 7
 
 /**
  * Phase 18's dashboard: a few widgets backed by data that already exists elsewhere in the app
@@ -36,6 +41,7 @@ class StatisticsViewModel
         private val duplicateScanRepository: DuplicateScanRepository,
         private val storageAdvisorRepository: StorageAdvisorRepository,
         private val auditRepository: AuditRepository,
+        private val statisticsExportRepository: StatisticsExportRepository,
     ) : ViewModel() {
         private val storageStats = MutableStateFlow(StorageStats())
         private val isLoading = MutableStateFlow(true)
@@ -58,6 +64,7 @@ class StatisticsViewModel
                         ),
                     advisorFlaggedCount = recommendations.distinctBy { it.entry.uri }.size,
                     totalOperationsCount = auditEvents.size,
+                    operationsTrend = auditEvents.operationsPerDay(days = OPERATIONS_TREND_DAYS, nowMs = System.currentTimeMillis()),
                 )
             }
 
@@ -79,5 +86,21 @@ class StatisticsViewModel
                 storageStats.value = statisticsRepository.computeStorageStats()
                 isLoading.value = false
             }
+        }
+
+        /** [rows] is pre-built by the caller, which has the `Context`/`stringResource` access needed to localize labels. */
+        fun exportCsv(
+            uri: Uri,
+            rows: List<Pair<String, String>>,
+        ) {
+            viewModelScope.launch { statisticsExportRepository.exportCsv(uri, rows.toCsv()) }
+        }
+
+        fun exportPdf(
+            uri: Uri,
+            title: String,
+            lines: List<String>,
+        ) {
+            viewModelScope.launch { statisticsExportRepository.exportPdf(uri, title, lines) }
         }
     }

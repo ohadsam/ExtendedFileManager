@@ -18,4 +18,6 @@ data class StatisticsUiState(
     val duplicatesSummary: DuplicatesSummary = DuplicatesSummary(),
     val advisorFlaggedCount: Int = 0,
     val totalOperationsCount: Int = 0,
+    /** Operations per day over the trailing week, oldest first -- see [com.efm.filemanager.data.audit.operationsPerDay]. */
+    val operationsTrend: List<Long> = emptyList(),
 )

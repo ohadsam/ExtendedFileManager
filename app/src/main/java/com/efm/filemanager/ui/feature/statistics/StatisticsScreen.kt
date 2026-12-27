@@ -1,5 +1,7 @@
 package com.efm.filemanager.ui.feature.statistics
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -21,6 +23,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CircularProgressIndicator
@@ -33,6 +36,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,6 +47,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -56,17 +63,55 @@ import com.efm.filemanager.ui.components.query.labelRes
 import com.efm.filemanager.ui.feature.browse.formatDate
 import com.efm.filemanager.ui.feature.browse.formatFileSize
 
+private const val STATISTICS_EXPORT_FILE_NAME_CSV = "efm_statistics.csv"
+private const val STATISTICS_EXPORT_FILE_NAME_PDF = "efm_statistics.pdf"
+
 @Composable
 fun StatisticsScreen(
     onOpenDrawer: () -> Unit,
     navActions: StatisticsNavActions,
     viewModel: StatisticsViewModel = hiltViewModel(),
 ) {
+    val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    var showExportDialog by remember { mutableStateOf(false) }
+    val csvLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
+            if (uri != null) viewModel.exportCsv(uri, buildStatisticsExportRows(context, uiState))
+        }
+    val pdfLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
+            if (uri != null) {
+                val title = context.getString(R.string.nav_statistics)
+                val rows = buildStatisticsExportRows(context, uiState)
+                viewModel.exportPdf(uri, title, rows.map { (label, value) -> "$label: $value" })
+            }
+        }
+
     Scaffold(
-        topBar = { StatisticsTopBar(onOpenDrawer = onOpenDrawer, onRefresh = viewModel::refresh) },
+        topBar = {
+            StatisticsTopBar(
+                onOpenDrawer = onOpenDrawer,
+                onRefresh = viewModel::refresh,
+                onExport = { showExportDialog = true },
+            )
+        },
     ) { innerPadding ->
         StatisticsBody(modifier = Modifier.padding(innerPadding), uiState = uiState, navActions = navActions)
+    }
+
+    if (showExportDialog) {
+        StatisticsExportDialog(
+            onExportCsv = {
+                showExportDialog = false
+                csvLauncher.launch(STATISTICS_EXPORT_FILE_NAME_CSV)
+            },
+            onExportPdf = {
+                showExportDialog = false
+                pdfLauncher.launch(STATISTICS_EXPORT_FILE_NAME_PDF)
+            },
+            onDismiss = { showExportDialog = false },
+        )
     }
 }
 
@@ -74,6 +119,7 @@ fun StatisticsScreen(
 private fun StatisticsTopBar(
     onOpenDrawer: () -> Unit,
     onRefresh: () -> Unit,
+    onExport: () -> Unit,
 ) {
     TopAppBar(
         navigationIcon = {
@@ -83,6 +129,9 @@ private fun StatisticsTopBar(
         },
         title = { Text(stringResource(R.string.nav_statistics)) },
         actions = {
+            IconButton(onClick = onExport) {
+                Icon(Icons.Filled.FileDownload, contentDescription = stringResource(R.string.statistics_export_title))
+            }
             IconButton(onClick = onRefresh) {
                 Icon(Icons.Filled.Refresh, contentDescription = stringResource(R.string.statistics_refresh))
             }
@@ -131,7 +180,7 @@ private fun StatisticsBody(
             DuplicatesStatCard(uiState.duplicatesSummary, onClick = navActions.onOpenDuplicates)
         }
         item { AdvisorStatCard(uiState.advisorFlaggedCount, onClick = navActions.onOpenInsights) }
-        item { OperationsStatCard(uiState.totalOperationsCount, onClick = navActions.onOpenAudit) }
+        item { OperationsStatCard(uiState.totalOperationsCount, uiState.operationsTrend, onClick = navActions.onOpenAudit) }
     }
 }
 
@@ -418,13 +467,23 @@ private fun AdvisorStatCard(
     }
 }
 
+/**
+ * [trend]'s sparkline reuses [TrendSparkline] exactly as-is -- operations-per-day is just another
+ * `List<Long>`, computed in-memory from the audit trail already loaded for [totalCount] (see
+ * [com.efm.filemanager.data.audit.operationsPerDay]), not a new Room table or snapshot job.
+ */
 @Composable
 private fun OperationsStatCard(
     totalCount: Int,
+    trend: List<Long>,
     onClick: () -> Unit,
 ) {
     StatCard(title = stringResource(R.string.statistics_operations_title), onClick = onClick) {
         Text(stringResource(R.string.statistics_operations_count, totalCount), style = MaterialTheme.typography.headlineSmall)
+        if (trend.size >= 2 && trend.any { it > 0 }) {
+            Spacer(modifier = Modifier.height(8.dp))
+            TrendSparkline(trend, color = MaterialTheme.colorScheme.primary, height = SPARKLINE_HEIGHT)
+        }
     }
 }
 
