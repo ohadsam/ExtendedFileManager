@@ -1,16 +1,26 @@
 package com.efm.filemanager.ui.feature.preview
 
 import android.graphics.Bitmap
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -19,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,16 +46,21 @@ import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import coil.compose.AsyncImage
+import coil.request.ImageRequest
 import com.efm.filemanager.R
 import com.efm.filemanager.data.preview.renderPdfPages
 import com.efm.filemanager.domain.model.FileEntry
 import com.efm.filemanager.domain.model.PreviewType
 import com.efm.filemanager.domain.model.previewType
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private const val MIN_ZOOM = 1f
 private const val MAX_ZOOM = 5f
+private const val DOUBLE_TAP_ZOOM = 3f
+private val PDF_STRIP_THUMB_SIZE = 56.dp
 
 /**
  * [onLongPress] is a second, outer gesture layer -- entering selection mode the same long-press
@@ -52,12 +68,14 @@ private const val MAX_ZOOM = 5f
  * outer [Box] rather than threaded into each preview type's own gesture handling (pinch-zoom,
  * ExoPlayer, PDF scroll): since [detectTapGestures] here only ever consumes a recognized tap or
  * long-press and never a drag or a second pointer, an in-progress pinch/scroll/video-tap still
- * reaches its own handler underneath unaffected.
+ * reaches its own handler underneath unaffected. [editVersion] only matters for [PreviewType.IMAGE]:
+ * it busts Coil's cache after Preview's own image editor overwrites the same uri's bytes in place.
  */
 @Composable
 internal fun PreviewPage(
     entry: FileEntry,
     onLongPress: () -> Unit,
+    editVersion: Int = 0,
 ) {
     Box(
         modifier =
@@ -66,7 +84,7 @@ internal fun PreviewPage(
                 .pointerInput(entry.uri) { detectTapGestures(onLongPress = { onLongPress() }) },
     ) {
         when (entry.previewType()) {
-            PreviewType.IMAGE -> ImagePreview(entry)
+            PreviewType.IMAGE -> ImagePreview(entry, editVersion)
             PreviewType.VIDEO, PreviewType.AUDIO -> MediaPreview(entry)
             PreviewType.PDF -> PdfPreview(entry)
             PreviewType.NONE -> UnsupportedPreview()
@@ -75,11 +93,23 @@ internal fun PreviewPage(
 }
 
 @Composable
-private fun ImagePreview(entry: FileEntry) {
+private fun ImagePreview(
+    entry: FileEntry,
+    editVersion: Int,
+) {
     var scale by remember(entry.uri) { mutableFloatStateOf(1f) }
     var offset by remember(entry.uri) { mutableStateOf(Offset.Zero) }
+    val context = LocalContext.current
     AsyncImage(
-        model = entry.uri,
+        model =
+            remember(entry.uri, editVersion) {
+                ImageRequest
+                    .Builder(context)
+                    .data(entry.uri)
+                    .memoryCacheKey("${entry.uri}_$editVersion")
+                    .diskCacheKey("${entry.uri}_$editVersion")
+                    .build()
+            },
         contentDescription = entry.name,
         contentScale = ContentScale.Fit,
         modifier =
@@ -87,9 +117,25 @@ private fun ImagePreview(entry: FileEntry) {
                 .fillMaxSize()
                 .graphicsLayer(scaleX = scale, scaleY = scale, translationX = offset.x, translationY = offset.y)
                 .pointerInput(entry.uri) {
-                    detectTransformGestures { _, pan, zoom, _ ->
-                        scale = (scale * zoom).coerceIn(MIN_ZOOM, MAX_ZOOM)
-                        offset += pan
+                    coroutineScope {
+                        launch {
+                            detectTransformGestures { _, pan, zoom, _ ->
+                                scale = (scale * zoom).coerceIn(MIN_ZOOM, MAX_ZOOM)
+                                offset += pan
+                            }
+                        }
+                        launch {
+                            detectTapGestures(
+                                onDoubleTap = {
+                                    if (scale > MIN_ZOOM) {
+                                        scale = MIN_ZOOM
+                                        offset = Offset.Zero
+                                    } else {
+                                        scale = DOUBLE_TAP_ZOOM
+                                    }
+                                },
+                            )
+                        }
                     }
                 },
     )
@@ -131,12 +177,49 @@ private fun PdfPreview(entry: FileEntry) {
 
 @Composable
 private fun PdfPageList(pages: List<Bitmap>) {
-    LazyColumn(modifier = Modifier.fillMaxSize()) {
-        items(pages) { bitmap ->
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    Column(modifier = Modifier.fillMaxSize()) {
+        LazyColumn(state = listState, modifier = Modifier.weight(1f).fillMaxWidth()) {
+            itemsIndexed(pages) { _, bitmap ->
+                Image(
+                    bitmap = bitmap.asImageBitmap(),
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                )
+            }
+        }
+        if (pages.size > 1) {
+            PdfPageStrip(
+                pages = pages,
+                currentPage = listState.firstVisibleItemIndex,
+                onPageSelected = { index -> scope.launch { listState.scrollToItem(index) } },
+            )
+        }
+    }
+}
+
+@Composable
+private fun PdfPageStrip(
+    pages: List<Bitmap>,
+    currentPage: Int,
+    onPageSelected: (Int) -> Unit,
+) {
+    LazyRow(
+        modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant).padding(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        itemsIndexed(pages) { index, bitmap ->
+            val borderColor = if (index == currentPage) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+            val borderWidth = if (index == currentPage) 2.dp else 1.dp
             Image(
                 bitmap = bitmap.asImageBitmap(),
-                contentDescription = null,
-                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                contentDescription = stringResource(R.string.preview_pdf_page, index + 1),
+                modifier =
+                    Modifier
+                        .size(PDF_STRIP_THUMB_SIZE)
+                        .border(BorderStroke(borderWidth, borderColor))
+                        .clickable { onPageSelected(index) },
             )
         }
     }

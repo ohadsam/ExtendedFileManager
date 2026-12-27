@@ -1,10 +1,13 @@
 package com.efm.filemanager.ui.feature.preview
 
+import android.graphics.Bitmap
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.efm.filemanager.data.documenttree.LockedFileException
 import com.efm.filemanager.data.metadata.ScreenMetadataSupport
 import com.efm.filemanager.data.metadata.SelectionMetadataActions
+import com.efm.filemanager.data.preview.ImageEditRepository
 import com.efm.filemanager.data.vault.VaultRepository
 import com.efm.filemanager.domain.model.FavoriteCollection
 import com.efm.filemanager.domain.model.FileEntry
@@ -35,6 +38,7 @@ class PreviewViewModel
     constructor(
         private val previewSessionHolder: PreviewSessionHolder,
         private val vaultRepository: VaultRepository,
+        private val imageEditRepository: ImageEditRepository,
         private val screenMetadataSupport: ScreenMetadataSupport,
     ) : ViewModel() {
         val session: StateFlow<PreviewSession?> = previewSessionHolder.session
@@ -63,6 +67,15 @@ class PreviewViewModel
                 if (otherFailureCount > 0) _events.emit(PreviewEvent.OperationFailed)
             }
         }
+
+        /** Decodes a capped-resolution working copy of [uri] for Preview's image "Edit" mode. */
+        suspend fun decodeImageForEditing(uri: Uri): Bitmap? = imageEditRepository.decodeForEditing(uri)
+
+        /** Writes [bitmap] back to [entry]'s own uri -- the failure case is the editor's own to show, not a shared snackbar event. */
+        suspend fun saveEditedImage(
+            entry: FileEntry,
+            bitmap: Bitmap,
+        ): Boolean = imageEditRepository.saveEditedImage(entry.uri, bitmap, entry.mimeType).isSuccess
 
         override fun onCleared() {
             previewSessionHolder.clear()

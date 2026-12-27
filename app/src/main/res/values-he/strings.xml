@@ -246,6 +246,13 @@
 
     <string name="preview_pdf_failed">לא ניתן לפתוח את קובץ ה-PDF</string>
     <string name="preview_unsupported">אין תצוגה מקדימה זמינה לקובץ זה</string>
+    <string name="preview_pdf_page">עמוד %d</string>
+    <string name="preview_edit_title">עריכת תמונה</string>
+    <string name="preview_edit_save">שמירת שינויים</string>
+    <string name="preview_edit_rotate">סיבוב</string>
+    <string name="preview_edit_crop">חיתוך לפי התצוגה</string>
+    <string name="preview_slideshow_play">התחלת מצגת</string>
+    <string name="preview_slideshow_pause">השהיית מצגת</string>
 
     <string name="tag_preset_important">חשוב</string>
     <string name="tag_preset_work">עבודה</string>
