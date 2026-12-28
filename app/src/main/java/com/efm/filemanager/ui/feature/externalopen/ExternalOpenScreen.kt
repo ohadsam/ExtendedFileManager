@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.FolderZip
 import androidx.compose.material.icons.filled.InsertDriveFile
 import androidx.compose.material3.Button
@@ -37,6 +38,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.efm.filemanager.R
+import com.efm.filemanager.ui.components.EmptyState
+import com.efm.filemanager.ui.feature.browse.ArchiveEvent
 import com.efm.filemanager.ui.feature.browse.ArchiveProgressOverlay
 import com.efm.filemanager.ui.feature.browse.ArchiveViewModel
 import com.efm.filemanager.ui.feature.browse.DestinationPickerActions
@@ -72,6 +75,7 @@ fun ExternalOpenScreen(
 
     LaunchedEffect(uri) { viewModel.load(uri) }
     ExternalOpenSnackbarEffect(viewModel, snackbarHostState)
+    ArchiveFailureSnackbarEffect(archiveViewModel, snackbarHostState)
 
     Scaffold(
         topBar = {
@@ -151,6 +155,23 @@ private fun ExternalOpenSnackbarEffect(
     }
 }
 
+// ArchiveViewModel is a plain, generic archive extractor with no idea it's being driven from
+// this screen rather than Browse's own selection toolbar -- BrowseScreen has this exact same
+// "Failed" event gap today, so this is the one place in this PR that closes it rather than
+// carrying it forward into a brand new screen.
+@Composable
+private fun ArchiveFailureSnackbarEffect(
+    archiveViewModel: ArchiveViewModel,
+    snackbarHostState: SnackbarHostState,
+) {
+    val failedMessage = stringResource(R.string.operation_failed)
+    LaunchedEffect(Unit) {
+        archiveViewModel.events.collect { event ->
+            if (event == ArchiveEvent.Failed) snackbarHostState.showSnackbar(failedMessage)
+        }
+    }
+}
+
 @Composable
 private fun ExternalOpenContent(
     uiState: ExternalOpenUiState,
@@ -158,6 +179,14 @@ private fun ExternalOpenContent(
     onExtract: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    if (uiState.loadFailed) {
+        EmptyState(
+            icon = Icons.Filled.ErrorOutline,
+            title = stringResource(R.string.external_open_load_failed),
+            modifier = modifier,
+        )
+        return
+    }
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,

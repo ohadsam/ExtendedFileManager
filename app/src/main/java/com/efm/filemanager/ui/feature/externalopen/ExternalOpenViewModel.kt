@@ -1,9 +1,7 @@
 package com.efm.filemanager.ui.feature.externalopen
 
 import android.content.Context
-import android.database.Cursor
 import android.net.Uri
-import android.provider.OpenableColumns
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.efm.filemanager.R
@@ -31,6 +29,7 @@ data class ExternalOpenUiState(
     val fileEntry: FileEntry? = null,
     val isArchive: Boolean = false,
     val extractDestination: Uri? = null,
+    val loadFailed: Boolean = false,
 )
 
 sealed interface ExternalOpenEvent {
@@ -77,9 +76,22 @@ class ExternalOpenViewModel
 
         fun load(uri: Uri) {
             viewModelScope.launch {
-                val entry = withContext(Dispatchers.IO) { resolveExternalFile(uri) }
+                // A sender that forgot FLAG_GRANT_READ_URI_PERMISSION, or whose grant was revoked
+                // before this coroutine ran, makes the content resolver throw rather than return
+                // null -- every other content-resolver touch point in this flow (copy/extract)
+                // already goes through a repository's own runCatching, so this one needs its own.
+                val fallbackName = context.getString(R.string.external_open_unknown_name)
+                val entry = runCatching { withContext(Dispatchers.IO) { resolveExternalFile(context, uri, fallbackName) } }.getOrNull()
                 _uiState.value =
-                    ExternalOpenUiState(isLoading = false, fileEntry = entry, isArchive = ArchiveFormat.fromFileName(entry.name) != null)
+                    if (entry != null) {
+                        ExternalOpenUiState(
+                            isLoading = false,
+                            fileEntry = entry,
+                            isArchive = ArchiveFormat.fromFileName(entry.name) != null,
+                        )
+                    } else {
+                        ExternalOpenUiState(isLoading = false, loadFailed = true)
+                    }
             }
         }
 
@@ -119,33 +131,5 @@ class ExternalOpenViewModel
                 val result = fileOperationsRepository.copy(entry, targetParentUri)
                 _events.emit(if (result.isSuccess) ExternalOpenEvent.SavedCopy else ExternalOpenEvent.OperationFailed)
             }
-        }
-
-        private fun resolveExternalFile(uri: Uri): FileEntry {
-            val fallbackName = context.getString(R.string.external_open_unknown_name)
-            val columns = arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE)
-            val resolved = context.contentResolver.query(uri, columns, null, null, null)?.use(::readNameAndSize)
-            return FileEntry(
-                uri = uri,
-                documentId = uri.toString(),
-                name = resolved?.first ?: fallbackName,
-                isDirectory = false,
-                size = resolved?.second ?: 0L,
-                lastModified = System.currentTimeMillis(),
-                mimeType = context.contentResolver.getType(uri),
-                sourceApp = null,
-            )
-        }
-
-        // Split out of resolveExternalFile so its body isn't nested inside both the cursor's
-        // own .use{} block and an if(moveToFirst) -- that combination alone trips detekt's
-        // NestedBlockDepth, same as ArchiveRepository's own readZip/extractZipEntries split.
-        private fun readNameAndSize(cursor: Cursor): Pair<String?, Long>? {
-            if (!cursor.moveToFirst()) return null
-            val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-            val name = if (nameIndex >= 0) cursor.getString(nameIndex) else null
-            val sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE)
-            val size = if (sizeIndex >= 0 && !cursor.isNull(sizeIndex)) cursor.getLong(sizeIndex) else 0L
-            return name to size
         }
     }

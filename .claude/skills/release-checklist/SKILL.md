@@ -56,7 +56,21 @@ Not one merged skim. Each persona looks for different things; do all four, in or
    the old file.** Kotlin's top-level `private` is file-scoped, not package-scoped, unlike Java's
    package-private -- a helper the moved code already called that used to be fine as `private`
    now needs `internal` (or it won't compile at all, caught only by the Kotlin compiler step
-   nested inside the "Android Lint" CI step, not by ktlint/detekt). Does a non-obvious piece of logic (a
+   nested inside the "Android Lint" CI step, not by ktlint/detekt). **A deprecated platform API
+   call gated behind its own `Build.VERSION.SDK_INT` check still needs its own Lint suppression,
+   separate from the Kotlin compiler's.** E.g. `TileService#startActivityAndCollapse(Intent)`:
+   `@Suppress("DEPRECATION")` silences the Kotlin compiler's warning, but Android Lint flags the
+   same call site under its own issue ID (`StartActivityAndCollapseDeprecated`) regardless of the
+   surrounding SDK-version guard -- both annotations are needed together,
+   `@Suppress("DEPRECATION", "StartActivityAndCollapseDeprecated")`, whenever a deprecated overload
+   is the only one available for the branch that must support it. **A repository/ViewModel method
+   that already works against this app's own granted SAF trees may already work unchanged against
+   an arbitrary external Uri (a share-sheet/"Open with" source) too -- check whether it ever calls
+   `PathGuard`/looks up a DocumentsContract document id on the *source* side before writing a new
+   code path.** If it only does that on the destination (as `ArchiveRepository.extract()` and
+   `FileOperationsRepository.copy()` both do -- they reach the source purely through
+   `ContentResolver`/`DocumentFile.fromSingleUri()`, which impose no SAF-provider requirement),
+   reuse it as-is rather than duplicating file-I/O logic for the new entry point. Does a non-obvious piece of logic (a
    platform quirk, a workaround, a deliberate scope boundary) have a short comment explaining why,
    and is anything commented that didn't need it (self-explanatory code restated in prose)?
 2. **UI expert.** Compose conventions: no business logic inside composables, state hoisted
@@ -114,13 +128,19 @@ This app carries its own documentation, and it goes stale exactly like code does
 assigned to update it — so this step runs every batch, not just when Phase 2 or 18 are the ones
 landing:
 
-- **`assets/help.html`** (the in-app user guide, reached from Settings → Help — see Phase 2 and
-  `docs/PLAN.md`): does this batch add, change, or remove anything a user would notice? If so, its
-  section needs a matching update — a new feature gets a new section (with a TOC entry), a changed
-  flow gets its existing section corrected, a removed feature gets its section removed. Verify every
-  TOC anchor still resolves to a real section the same way `system_diagram`'s own checklist checks
-  `help.html` (extract `href="#x"` and `id="x"` values, diff them) — a stale anchor is easy to
-  introduce and easy to catch this way.
+- **`app/src/main/assets/help_en.html` + `help_he.html`** (the in-app user guide, reached from
+  Settings → Help — see Phase 2 and `docs/PLAN.md`; there is no single `assets/help.html`, it's
+  these two locale-specific files, kept in sync with each other): does this batch add, change, or
+  remove anything a user would notice? If so, its section needs a matching update — a new feature
+  gets a new section (with an `id`), a changed flow gets its existing section corrected, a removed
+  feature gets its section removed. Verify every TOC/internal anchor still resolves to a real
+  section the same way `system_diagram`'s own checklist checks its help file (extract `href="#x"`
+  and `id="x"` values, diff them) — a stale anchor is easy to introduce and easy to catch this way.
+  **As of v0.46.0 this guide is already several phases stale** (its "Coming soon" section still
+  lists CRUD/extract/duplicates/previews/favorites/storage-cleanup as unshipped, though all of
+  Phases 3-19 shipped long ago) — catching that whole backlog up is a separate, larger task than
+  any single batch's own wrap-up; don't silently patch just the current batch's feature into a
+  guide that's already this far behind without flagging the pre-existing gap to the user first.
 - **Every `InfoButton`** (the ⓘ contextual-help component from Phase 2): does this batch touch a
   screen that already has one? Re-read its copy against the screen's actual current behavior — an
   info button describing last month's flow is worse than no info button, because it actively
