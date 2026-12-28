@@ -11,7 +11,10 @@ import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -34,6 +37,7 @@ import com.efm.filemanager.ui.feature.browse.BrowseViewModel
 import com.efm.filemanager.ui.feature.dashboard.DashboardNavActions
 import com.efm.filemanager.ui.feature.dashboard.DashboardScreen
 import com.efm.filemanager.ui.feature.duplicates.DuplicatesScreen
+import com.efm.filemanager.ui.feature.externalopen.ExternalOpenScreen
 import com.efm.filemanager.ui.feature.favorites.FavoritesScreen
 import com.efm.filemanager.ui.feature.globalfiles.GLOBAL_FILES_ALL_CATEGORIES
 import com.efm.filemanager.ui.feature.globalfiles.GLOBAL_FILES_CATEGORY_ARG
@@ -62,15 +66,24 @@ import kotlinx.coroutines.launch
 @Composable
 fun EfmApp(
     initialDestinationRoute: String? = null,
+    externalFileUri: Uri? = null,
     whatsNewViewModel: WhatsNewViewModel = hiltViewModel(),
     onboardingViewModel: OnboardingViewModel = hiltViewModel(),
 ) {
     val shouldShowOnboarding by onboardingViewModel.shouldShow.collectAsStateWithLifecycle()
-    if (shouldShowOnboarding == true) {
-        OnboardingScreen(onComplete = onboardingViewModel::complete)
+    if (shouldShowOnboarding != false) {
+        if (shouldShowOnboarding == true) OnboardingScreen(onComplete = onboardingViewModel::complete)
         return
     }
-    if (shouldShowOnboarding == null) return
+
+    // The file the system handed EFM via an "Open with" ACTION_VIEW intent (see
+    // MainActivity.onCreate). Held as local state, not just the raw parameter, so dismissing
+    // ExternalOpenScreen returns to the normal app instead of reopening it on every recomposition.
+    var openFileUri by rememberSaveable { mutableStateOf(externalFileUri) }
+    if (openFileUri != null) {
+        ExternalOpenScreen(uri = openFileUri!!, onClose = { openFileUri = null })
+        return
+    }
 
     val navController = rememberNavController()
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)

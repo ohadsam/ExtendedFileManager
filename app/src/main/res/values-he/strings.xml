@@ -12,6 +12,8 @@
     <string name="whats_new_v72_body">לחיצה ארוכה על מסך הבית מוסיפה שלושה ווידג\'טים חדשים: שטח אחסון במבט אחד, פעולות מהירות למועדפים/כפילויות/חיפוש, וקבצים שעודכנו לאחרונה. לחיצה ארוכה על סמל האפליקציה נותנת את אותם שלושה כקיצורי דרך.</string>
     <string name="whats_new_v74_title">תיקוני נראות קטנים</string>
     <string name="whats_new_v74_body">כמה דברים נראים ועובדים טוב יותר: סרגל העליון כבר לא נשבר לשתי שורות במהלך עיון בקבצים, בחירות הנראות, השפה והתצוגה בהגדרות קומפקטיות יותר, וכמה הודעות כבר לא מציגות \"--\" מיותר.</string>
+    <string name="whats_new_v97_title">פתיחת קבצים מכל אפליקציה</string>
+    <string name="whats_new_v97_body">‏EFM מופיעה כעת בתפריט המערכת "פתיחה באמצעות" עבור כל קובץ. בחרו בה כדי לחלץ ארכיון ZIP,‏ 7z או RAR, או לשמור עותק של כל קובץ אחר ישירות לקבצים שלכם.</string>
 
     <string name="nav_drawer_open">פתח תפריט ניווט</string>
     <string name="nav_browse">עיון בקבצים</string>
@@ -531,4 +533,8 @@
     <string name="onboarding_security_body">נעלו קבצים רגישים בכספת, הגנו על האפליקציה עם נעילת אפליקציה, ועקבו אחר כל פעולה ביומן הביקורת.</string>
     <string name="tile_storage_label">אחסון</string>
     <string name="tile_storage_subtitle">%s פנויים</string>
+    <string name="external_open_title">פתיחה באמצעות Extended File Manager</string>
+    <string name="external_open_save_copy">שמירת עותק</string>
+    <string name="external_open_saved">עותק נשמר בקבצים שלך</string>
+    <string name="external_open_unknown_name">קובץ</string>
 </resources>
