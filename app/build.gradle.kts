@@ -19,8 +19,8 @@ android {
         applicationId = "com.efm.filemanager"
         minSdk = 26
         targetSdk = 35
-        versionCode = 97
-        versionName = "0.46.0"
+        versionCode = 98
+        versionName = "0.46.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

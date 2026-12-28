@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.46.1 (2026-12-28)
+
+- The "Open with" screen no longer crashes if the sending app's file
+  permission is invalid or has been revoked — it now shows a clear
+  "Couldn't open this file" message instead.
+- An extraction failure from that same screen now shows a message, where
+  it previously failed silently.
+
 ## v0.46.0 (2026-12-28)
 
 - EFM now registers as a system file handler: it shows up in other apps'
