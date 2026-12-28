@@ -12,6 +12,8 @@
     <string name="whats_new_v72_body">Long-press your home screen to add three new widgets: storage at a glance, quick actions for Favorites/Duplicates/Search, and recently-modified files. Long-press the app icon for the same three as shortcuts.</string>
     <string name="whats_new_v74_title">Smaller visual fixes</string>
     <string name="whats_new_v74_body">A few things look and work better now: the top bar no longer wraps onto two lines while browsing, Settings\' appearance, language and display choices are more compact, and a few messages no longer show a stray \"--\".</string>
+    <string name="whats_new_v97_title">Open files from any app</string>
+    <string name="whats_new_v97_body">EFM now shows up in the system\'s "Open with" menu for any file. Pick it to extract a ZIP, 7z, or RAR archive, or save a copy of anything else straight into your files.</string>
 
     <string name="nav_drawer_open">Open navigation menu</string>
     <string name="nav_browse">Browse</string>
@@ -531,4 +533,8 @@
     <string name="onboarding_security_body">Lock sensitive files in the Vault, protect the app with App Lock, and review every action in the audit trail.</string>
     <string name="tile_storage_label">Storage</string>
     <string name="tile_storage_subtitle">%s free</string>
+    <string name="external_open_title">Open with Extended File Manager</string>
+    <string name="external_open_save_copy">Save a copy</string>
+    <string name="external_open_saved">Saved a copy to your files</string>
+    <string name="external_open_unknown_name">File</string>
 </resources>

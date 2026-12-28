@@ -1,5 +1,6 @@
 package com.efm.filemanager.ui
 
+import android.net.Uri
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -17,6 +18,7 @@ import com.efm.filemanager.ui.theme.ExtendedFileManagerTheme
 @Composable
 fun EfmRoot(
     initialDestinationRoute: String? = null,
+    externalFileUri: Uri? = null,
     viewModel: AppThemeViewModel = hiltViewModel(),
     appLockViewModel: AppLockViewModel = hiltViewModel(),
 ) {
@@ -51,7 +53,7 @@ fun EfmRoot(
         if (appLockEnabled && !appLockUnlocked) {
             AppLockGateScreen(viewModel = appLockViewModel)
         } else {
-            EfmApp(initialDestinationRoute = initialDestinationRoute)
+            EfmApp(initialDestinationRoute = initialDestinationRoute, externalFileUri = externalFileUri)
         }
     }
 }

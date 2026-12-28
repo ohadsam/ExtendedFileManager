@@ -49,6 +49,19 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- "Open with" integration: registers EFM as a handler for any file another app
+                 hands off via ACTION_VIEW (a Downloads list, an email attachment, a cloud app's
+                 own "Open with" menu, etc.), the same surface a general-purpose file manager is
+                 expected to offer. One filter covers every file type, archives included; which
+                 screen/action the file gets (extract vs. save a copy) is decided in code, not
+                 here; see MainActivity.onCreate and ExternalOpenScreen. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
             <!-- Static app shortcuts (long-press the launcher icon): Duplicates/Favorites/Search, see res/xml/shortcuts.xml. -->
             <meta-data
                 android:name="android.app.shortcuts"

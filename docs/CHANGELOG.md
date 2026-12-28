@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.46.0 (2026-12-28)
+
+- EFM now registers as a system file handler: it shows up in other apps'
+  "Open with" chooser for any file (Downloads, email attachments, a
+  cloud app's share sheet, etc.), not just when opened from its own
+  launcher icon.
+- Opening a file this way lands on a new, focused screen: a recognized
+  archive (zip/7z/rar) offers to extract it, reusing the same
+  extract-conflict flow Browse's own Extract action uses; any other file
+  offers to save a copy straight into the app's granted storage. Both
+  reuse the existing folder-destination picker (the same one Vault's
+  export-to-folder flow already uses).
+
 ## v0.45.0 (2026-12-27)
 
 - Accessibility: Settings' section headers and sectioned dropdown-menu
