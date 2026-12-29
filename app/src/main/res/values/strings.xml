@@ -20,6 +20,8 @@
     <string name="whats_new_v100_body">The welcome tour now has FilOS\'s own illustrated animations instead of plain icons.</string>
     <string name="whats_new_v101_title">A friendlier empty state</string>
     <string name="whats_new_v101_body">Empty folders, search results, duplicates, and favorites now show FilOS\'s own illustrations instead of a plain icon.</string>
+    <string name="whats_new_v102_title">New icons for Browse, Duplicates, Vault, and Statistics</string>
+    <string name="whats_new_v102_body">The navigation menu, the "Open with" archive screen, and the uploads section now use FilOS\'s own hand-drawn icons.</string>
 
     <string name="nav_drawer_open">Open navigation menu</string>
     <string name="nav_browse">Browse</string>

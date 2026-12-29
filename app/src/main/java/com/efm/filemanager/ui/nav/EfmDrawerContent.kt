@@ -9,6 +9,7 @@ import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.efm.filemanager.R
@@ -28,7 +29,12 @@ fun EfmDrawerContent(
         EfmDestination.entries.forEach { destination ->
             NavigationDrawerItem(
                 label = { Text(stringResource(destination.labelRes)) },
-                icon = { Icon(destination.icon, contentDescription = null) },
+                icon = {
+                    when (val icon = destination.icon) {
+                        is DestinationIcon.Vector -> Icon(icon.icon, contentDescription = null)
+                        is DestinationIcon.Glyph -> Icon(painterResource(icon.id), contentDescription = null)
+                    }
+                },
                 selected = destination == currentDestination,
                 onClick = { onDestinationClick(destination) },
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp),

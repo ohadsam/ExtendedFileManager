@@ -20,6 +20,8 @@
     <string name="whats_new_v100_body">‏למסכי ברוכים הבאים יש עכשיו אנימציות מאוירות משל FilOS במקום אייקונים פשוטים.</string>
     <string name="whats_new_v101_title">‏מסך ריק, ידידותי יותר</string>
     <string name="whats_new_v101_body">‏תיקיות ריקות, תוצאות חיפוש, כפילויות ומועדפים מציגים כעת איורים משל FilOS במקום אייקון פשוט.</string>
+    <string name="whats_new_v102_title">‏אייקונים חדשים לעיון, כפילויות, הכספת והסטטיסטיקה</string>
+    <string name="whats_new_v102_body">‏תפריט הניווט, מסך הארכיונים ב"פתיחה באמצעות" ואזור ההעלאות משתמשים כעת באייקונים המצוירים של FilOS.</string>
 
     <string name="nav_drawer_open">פתח תפריט ניווט</string>
     <string name="nav_browse">עיון בקבצים</string>
