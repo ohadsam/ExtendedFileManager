@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.47.0 (2026-12-29)
+
+- The app has a new name and look: **FilOS** (formerly "Extended File Manager").
+  New app icon, new in-app color palette, and a themed (Android 13+) monochrome
+  icon variant.
+- This is the first of a few updates rolling out the new brand -- new
+  illustrations, icons, and animations throughout the app follow in upcoming
+  releases.
+
 ## v0.46.1 (2026-12-28)
 
 - The "Open with" screen no longer crashes if the sending app's file

@@ -1,8 +1,17 @@
-# Extended File Manager (EFM)
+# FilOS (formerly Extended File Manager / EFM)
 
 Native Android file manager (Kotlin, min SDK 26). Full roadmap and the
 requirement-to-phase mapping live in `docs/PLAN.md` — read that first for
 "why are we building X now vs. later."
+
+**On the name:** the in-app brand (app name, icon, theme colors, illustrations) is "FilOS" as of
+v0.47.0. The GitHub repo (`ohadsam/ExtendedFileManager`), the package id (`com.efm.filemanager`),
+and the release APK filename (`ExtendedFileManager.apk`) deliberately did **not** change along with
+it — renaming any of those is a much bigger, riskier call (breaks existing install-update
+continuity, changes real URLs other things link to) than the user actually asked for, so code/infra
+identifiers keep the old name; only what a user actually sees changed. Internal code comments
+referring to "EFM" as shorthand were intentionally left alone too (pure churn, no user-facing
+effect) -- new code can use either name.
 
 ## Stack
 

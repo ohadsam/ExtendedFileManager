@@ -1,7 +1,10 @@
-# Extended File Manager
+# FilOS
 
 A native Android file manager (Kotlin + Jetpack Compose) with advanced filtering/grouping,
 duplicate-file detection, previews, favorites, a full audit trail, and Hebrew/English support.
+Formerly "Extended File Manager" (EFM) -- the GitHub repo, package id (`com.efm.filemanager`),
+and release APK filename all still use the old name; only the in-app brand (name, icon, colors,
+illustrations) changed.
 
 - Full requirements-to-phase roadmap: [`docs/PLAN.md`](docs/PLAN.md)
 - Architecture, conventions, and this repo's sandbox constraints: [`CLAUDE.md`](CLAUDE.md)
