@@ -341,10 +341,22 @@ private fun LoadingState(modifier: Modifier = Modifier) {
 
 @Composable
 private fun EmptyFolderState(modifier: Modifier = Modifier) {
-    EmptyState(icon = Icons.Filled.FolderOpen, title = stringResource(R.string.folder_empty), modifier = modifier)
+    EmptyState(
+        icon = Icons.Filled.FolderOpen,
+        title = stringResource(R.string.folder_empty),
+        modifier = modifier,
+        illustrationRes = R.drawable.filos_illustration_empty_folder,
+        illustrationResDark = R.drawable.filos_illustration_empty_folder_dark,
+    )
 }
 
 @Composable
 private fun NoMatchesState(modifier: Modifier = Modifier) {
-    EmptyState(icon = Icons.Filled.SearchOff, title = stringResource(R.string.no_matches), modifier = modifier)
+    EmptyState(
+        icon = Icons.Filled.SearchOff,
+        title = stringResource(R.string.no_matches),
+        modifier = modifier,
+        illustrationRes = R.drawable.filos_illustration_empty_search,
+        illustrationResDark = R.drawable.filos_illustration_empty_search_dark,
+    )
 }

@@ -344,7 +344,13 @@ private fun onDragCrossedRow(
 
 @Composable
 private fun FavoritesEmptyState(modifier: Modifier = Modifier) {
-    EmptyState(icon = Icons.Filled.Star, title = stringResource(R.string.favorites_empty), modifier = modifier)
+    EmptyState(
+        icon = Icons.Filled.Star,
+        title = stringResource(R.string.favorites_empty),
+        modifier = modifier,
+        illustrationRes = R.drawable.filos_illustration_empty_favorites,
+        illustrationResDark = R.drawable.filos_illustration_empty_favorites_dark,
+    )
 }
 
 private data class CollectionRowDrag(

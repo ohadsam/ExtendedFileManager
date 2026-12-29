@@ -452,5 +452,10 @@ private fun ScanProgressBar(progress: ScanProgress?) {
 
 @Composable
 private fun DuplicatesEmptyState() {
-    EmptyState(icon = Icons.Filled.FileCopy, title = stringResource(R.string.duplicates_empty))
+    EmptyState(
+        icon = Icons.Filled.FileCopy,
+        title = stringResource(R.string.duplicates_empty),
+        illustrationRes = R.drawable.filos_illustration_empty_duplicates,
+        illustrationResDark = R.drawable.filos_illustration_empty_duplicates_dark,
+    )
 }

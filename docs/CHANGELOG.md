@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.49.0 (2026-12-29)
+
+- Empty folders, search results, duplicates, and favorites now show one of
+  FilOS's own illustrations instead of a plain icon.
+
 ## v0.48.0 (2026-12-29)
 
 - The first-launch onboarding tour now shows the FilOS brand kit's own
