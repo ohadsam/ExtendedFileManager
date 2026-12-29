@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.51.0 (2026-12-29)
+
+- Browse's pull-to-refresh spinner now shows FilOS's own brand animation
+  while refreshing, instead of the plain Material spinner.
+- The Storage Advisor's "Clean up all" action now ends with a brief FilOS
+  success animation (a plain checkmark with "remove animations" on).
+
 ## v0.50.0 (2026-12-29)
 
 - Browse, Duplicates, Vault, and Statistics now use FilOS's own hand-drawn

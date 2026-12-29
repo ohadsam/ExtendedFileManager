@@ -1,6 +1,7 @@
 package com.efm.filemanager.ui.feature.advisor
 
 import android.net.Uri
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,14 +9,17 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -26,23 +30,32 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.airbnb.lottie.compose.LottieAnimation
+import com.airbnb.lottie.compose.LottieCompositionSpec
+import com.airbnb.lottie.compose.animateLottieCompositionAsState
+import com.airbnb.lottie.compose.rememberLottieComposition
 import com.efm.filemanager.R
 import com.efm.filemanager.data.advisor.AdvisorScanProgress
 import com.efm.filemanager.domain.model.StorageRecommendation
 import com.efm.filemanager.domain.model.StorageRecommendationCategory
 import com.efm.filemanager.ui.components.ConfirmDangerousActionDialog
 import com.efm.filemanager.ui.components.EmptyState
+import com.efm.filemanager.ui.components.isReducedMotionEnabled
+import kotlinx.coroutines.delay
 
 /** [StorageAdvisorScreen]'s own transient UI state -- kept off its composable's stack to keep the function short. */
 private class AdvisorScreenState {
@@ -62,6 +75,15 @@ fun StorageAdvisorScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val state = remember { AdvisorScreenState() }
+    var cleanUpResult by remember { mutableStateOf<StorageAdvisorEvent.CleanedUp?>(null) }
+
+    LaunchedEffect(Unit) {
+        viewModel.events.collect { event ->
+            when (event) {
+                is StorageAdvisorEvent.CleanedUp -> cleanUpResult = event
+            }
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -92,6 +114,10 @@ fun StorageAdvisorScreen(
     }
 
     AdvisorScreenDialogs(state = state, uiState = uiState, viewModel = viewModel)
+
+    cleanUpResult?.let { result ->
+        CleanUpSuccessOverlay(count = result.count, onDismiss = { cleanUpResult = null })
+    }
 }
 
 @Composable
@@ -202,7 +228,7 @@ private fun AdvisorScreenDialogs(
         AdvisorCleanUpAllConfirmDialog(
             count = uiState.recommendations.distinctBy { it.entry.uri }.size,
             onConfirm = {
-                viewModel.deleteRecommendations(uiState.recommendations)
+                viewModel.cleanUpAll(uiState.recommendations)
                 state.selectedKeys.clear()
                 state.showCleanUpAllConfirm = false
             },
@@ -352,4 +378,47 @@ private fun AdvisorScanProgressBar(progress: AdvisorScanProgress?) {
 @Composable
 private fun AdvisorEmptyState() {
     EmptyState(icon = Icons.Filled.Insights, title = stringResource(R.string.storage_advisor_empty))
+}
+
+private const val CLEAN_UP_SUCCESS_DURATION_MS = 1_600L
+
+/**
+ * A brief, auto-dismissing confirmation shown after "clean up all" finishes -- FilOS's own
+ * success animation, or a plain checkmark with reduced motion on.
+ */
+@Composable
+private fun CleanUpSuccessOverlay(
+    count: Int,
+    onDismiss: () -> Unit,
+) {
+    LaunchedEffect(Unit) {
+        delay(CLEAN_UP_SUCCESS_DURATION_MS)
+        onDismiss()
+    }
+    Box(
+        modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.32f)),
+        contentAlignment = Alignment.Center,
+    ) {
+        ElevatedCard {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(24.dp)) {
+                if (isReducedMotionEnabled()) {
+                    Icon(
+                        imageVector = Icons.Filled.CheckCircle,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(64.dp),
+                    )
+                } else {
+                    val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.filos_anim_success))
+                    val progress by animateLottieCompositionAsState(composition, iterations = 1)
+                    LottieAnimation(composition, progress, modifier = Modifier.size(96.dp))
+                }
+                Text(
+                    text = stringResource(R.string.storage_advisor_cleanup_success, count),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(top = 12.dp),
+                )
+            }
+        }
+    }
 }
