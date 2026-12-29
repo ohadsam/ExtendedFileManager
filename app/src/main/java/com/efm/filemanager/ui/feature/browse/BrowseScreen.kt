@@ -37,6 +37,7 @@ import com.efm.filemanager.domain.model.previewType
 import com.efm.filemanager.domain.query.groupResult
 import com.efm.filemanager.ui.components.EmptyState
 import com.efm.filemanager.ui.components.EmptyStateAction
+import com.efm.filemanager.ui.components.EmptyStateIllustration
 import com.efm.filemanager.ui.components.FileEntryActions
 import com.efm.filemanager.ui.components.GroupedFileList
 import kotlinx.coroutines.launch
@@ -345,8 +346,11 @@ private fun EmptyFolderState(modifier: Modifier = Modifier) {
         icon = Icons.Filled.FolderOpen,
         title = stringResource(R.string.folder_empty),
         modifier = modifier,
-        illustrationRes = R.drawable.filos_illustration_empty_folder,
-        illustrationResDark = R.drawable.filos_illustration_empty_folder_dark,
+        illustration =
+            EmptyStateIllustration(
+                light = R.drawable.filos_illustration_empty_folder,
+                dark = R.drawable.filos_illustration_empty_folder_dark,
+            ),
     )
 }
 
@@ -356,7 +360,10 @@ private fun NoMatchesState(modifier: Modifier = Modifier) {
         icon = Icons.Filled.SearchOff,
         title = stringResource(R.string.no_matches),
         modifier = modifier,
-        illustrationRes = R.drawable.filos_illustration_empty_search,
-        illustrationResDark = R.drawable.filos_illustration_empty_search_dark,
+        illustration =
+            EmptyStateIllustration(
+                light = R.drawable.filos_illustration_empty_search,
+                dark = R.drawable.filos_illustration_empty_search_dark,
+            ),
     )
 }

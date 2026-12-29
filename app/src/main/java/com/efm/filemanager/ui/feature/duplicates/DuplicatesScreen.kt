@@ -51,6 +51,7 @@ import com.efm.filemanager.domain.model.FileEntry
 import com.efm.filemanager.domain.model.FileTag
 import com.efm.filemanager.ui.components.ConfirmDangerousActionDialog
 import com.efm.filemanager.ui.components.EmptyState
+import com.efm.filemanager.ui.components.EmptyStateIllustration
 import com.efm.filemanager.ui.components.FavoriteCollectionPickerDialog
 import com.efm.filemanager.ui.components.MetadataMenuItems
 import com.efm.filemanager.ui.components.MetadataQuickActions
@@ -455,7 +456,10 @@ private fun DuplicatesEmptyState() {
     EmptyState(
         icon = Icons.Filled.FileCopy,
         title = stringResource(R.string.duplicates_empty),
-        illustrationRes = R.drawable.filos_illustration_empty_duplicates,
-        illustrationResDark = R.drawable.filos_illustration_empty_duplicates_dark,
+        illustration =
+            EmptyStateIllustration(
+                light = R.drawable.filos_illustration_empty_duplicates,
+                dark = R.drawable.filos_illustration_empty_duplicates_dark,
+            ),
     )
 }

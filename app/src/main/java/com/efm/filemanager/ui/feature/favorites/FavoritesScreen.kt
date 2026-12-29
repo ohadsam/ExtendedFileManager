@@ -55,6 +55,7 @@ import com.efm.filemanager.domain.model.PreviewType
 import com.efm.filemanager.domain.model.previewType
 import com.efm.filemanager.ui.components.ConfirmDangerousActionDialog
 import com.efm.filemanager.ui.components.EmptyState
+import com.efm.filemanager.ui.components.EmptyStateIllustration
 import com.efm.filemanager.ui.components.FileRow
 import com.efm.filemanager.ui.components.ShareLauncher
 import com.efm.filemanager.ui.feature.filedetails.FileDetailsSheet
@@ -348,8 +349,11 @@ private fun FavoritesEmptyState(modifier: Modifier = Modifier) {
         icon = Icons.Filled.Star,
         title = stringResource(R.string.favorites_empty),
         modifier = modifier,
-        illustrationRes = R.drawable.filos_illustration_empty_favorites,
-        illustrationResDark = R.drawable.filos_illustration_empty_favorites_dark,
+        illustration =
+            EmptyStateIllustration(
+                light = R.drawable.filos_illustration_empty_favorites,
+                dark = R.drawable.filos_illustration_empty_favorites_dark,
+            ),
     )
 }
 

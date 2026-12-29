@@ -1,5 +1,6 @@
 package com.efm.filemanager.ui.components
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -21,16 +22,22 @@ import androidx.compose.ui.unit.dp
 
 private val ILLUSTRATION_SIZE = 160.dp
 
+/** A FilOS brand-kit illustration for [EmptyState], recolored for dark theme as [dark]. */
+data class EmptyStateIllustration(
+    @DrawableRes val light: Int,
+    @DrawableRes val dark: Int,
+)
+
 /**
  * A consistent, centered "nothing here yet" state: a hero visual, a title, an optional body line,
  * and an optional call-to-action button. Always fills the available space itself (unlike a bare
  * centered [Text] inside a non-filling container, which only centers within its own tight
  * bounds), so a caller can't accidentally end up with the content pinned to a corner.
  *
- * The hero visual is [illustrationRes] (a FilOS brand-kit illustration) when the caller supplies
- * one -- swapping to [illustrationResDark] in dark theme, since the kit's illustrations are
- * pre-recolored per theme rather than designed to be recolored at runtime -- falling back to the
- * plain Material [icon] for screens the brand kit doesn't have matching artwork for yet.
+ * The hero visual is [illustration] (a FilOS brand-kit illustration) when the caller supplies one
+ * -- its [EmptyStateIllustration.dark] swapped in for dark theme, since the kit's illustrations
+ * are pre-recolored per theme rather than designed to be recolored at runtime -- falling back to
+ * the plain Material [icon] for screens the brand kit doesn't have matching artwork for yet.
  */
 @Composable
 fun EmptyState(
@@ -39,16 +46,15 @@ fun EmptyState(
     modifier: Modifier = Modifier,
     body: String? = null,
     action: EmptyStateAction? = null,
-    illustrationRes: Int? = null,
-    illustrationResDark: Int? = null,
+    illustration: EmptyStateIllustration? = null,
 ) {
     Column(
         modifier = modifier.fillMaxSize().padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        if (illustrationRes != null && illustrationResDark != null) {
-            val res = if (isSystemInDarkTheme()) illustrationResDark else illustrationRes
+        if (illustration != null) {
+            val res = if (isSystemInDarkTheme()) illustration.dark else illustration.light
             Image(
                 painter = painterResource(res),
                 contentDescription = null,
