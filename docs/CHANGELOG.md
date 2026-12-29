@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.50.0 (2026-12-29)
+
+- Browse, Duplicates, Vault, and Statistics now use FilOS's own hand-drawn
+  icon in the navigation menu, instead of a generic Material icon.
+- The "Open with" screen's archive icon and the uploads section's header
+  icon are also now FilOS's own icons.
+
 ## v0.49.0 (2026-12-29)
 
 - Empty folders, search results, duplicates, and favorites now show one of

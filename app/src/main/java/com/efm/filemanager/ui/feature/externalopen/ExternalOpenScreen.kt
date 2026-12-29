@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material.icons.filled.FolderZip
 import androidx.compose.material.icons.filled.InsertDriveFile
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -33,6 +32,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -197,11 +197,11 @@ private fun ExternalOpenContent(
             return@Column
         }
         val entry = uiState.fileEntry ?: return@Column
-        Icon(
-            imageVector = if (uiState.isArchive) Icons.Filled.FolderZip else Icons.Filled.InsertDriveFile,
-            contentDescription = null,
-            modifier = Modifier.size(96.dp),
-        )
+        if (uiState.isArchive) {
+            Icon(painter = painterResource(R.drawable.ic_glyph_archive), contentDescription = null, modifier = Modifier.size(96.dp))
+        } else {
+            Icon(imageVector = Icons.Filled.InsertDriveFile, contentDescription = null, modifier = Modifier.size(96.dp))
+        }
         Text(entry.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 24.dp))
         Text(formatFileSize(entry.size), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp))
         if (uiState.isArchive) {
