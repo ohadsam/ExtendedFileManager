@@ -14,18 +14,30 @@ private val LightColors =
     lightColorScheme(
         primary = Primary40,
         secondary = Secondary40,
+        tertiary = Tertiary40,
         error = Error40,
+        background = LightBackground,
+        surface = LightSurface,
+        onBackground = LightInk,
+        onSurface = LightInk,
+        outline = LightOutline,
     )
 
 private val DarkColors =
     darkColorScheme(
         primary = Primary80,
         secondary = Secondary80,
+        tertiary = Tertiary40,
         error = Error80,
+        background = DarkBackground,
+        surface = DarkSurface,
+        onBackground = DarkInk,
+        onSurface = DarkInk,
+        outline = DarkOutline,
     )
 
 @Composable
-fun ExtendedFileManagerTheme(
+fun FilOSTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = true,
     content: @Composable () -> Unit,

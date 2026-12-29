@@ -13,7 +13,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.efm.filemanager.domain.model.AppearanceMode
 import com.efm.filemanager.ui.feature.applock.AppLockGateScreen
 import com.efm.filemanager.ui.feature.applock.AppLockViewModel
-import com.efm.filemanager.ui.theme.ExtendedFileManagerTheme
+import com.efm.filemanager.ui.theme.FilOSTheme
 
 @Composable
 fun EfmRoot(
@@ -49,7 +49,7 @@ fun EfmRoot(
         onDispose { ProcessLifecycleOwner.get().lifecycle.removeObserver(observer) }
     }
 
-    ExtendedFileManagerTheme(darkTheme = darkTheme, dynamicColor = uiState.dynamicColorEnabled) {
+    FilOSTheme(darkTheme = darkTheme, dynamicColor = uiState.dynamicColorEnabled) {
         if (appLockEnabled && !appLockUnlocked) {
             AppLockGateScreen(viewModel = appLockViewModel)
         } else {

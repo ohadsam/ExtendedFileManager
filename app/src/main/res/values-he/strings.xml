@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">מנהל קבצים מתקדם</string>
+    <string name="app_name">FilOS</string>
 
     <string name="whats_new_title">מה חדש</string>
     <string name="whats_new_got_it">הבנתי</string>
@@ -13,7 +13,9 @@
     <string name="whats_new_v74_title">תיקוני נראות קטנים</string>
     <string name="whats_new_v74_body">כמה דברים נראים ועובדים טוב יותר: סרגל העליון כבר לא נשבר לשתי שורות במהלך עיון בקבצים, בחירות הנראות, השפה והתצוגה בהגדרות קומפקטיות יותר, וכמה הודעות כבר לא מציגות \"--\" מיותר.</string>
     <string name="whats_new_v97_title">פתיחת קבצים מכל אפליקציה</string>
-    <string name="whats_new_v97_body">‏EFM מופיעה כעת בתפריט המערכת "פתיחה באמצעות" עבור כל קובץ. בחרו בה כדי לחלץ ארכיון ZIP,‏ 7z או RAR, או לשמור עותק של כל קובץ אחר ישירות לקבצים שלכם.</string>
+    <string name="whats_new_v97_body">‏FilOS מופיעה כעת בתפריט המערכת "פתיחה באמצעות" עבור כל קובץ. בחרו בה כדי לחלץ ארכיון ZIP,‏ 7z או RAR, או לשמור עותק של כל קובץ אחר ישירות לקבצים שלכם.</string>
+    <string name="whats_new_v99_title">‏הכירו את FilOS</string>
+    <string name="whats_new_v99_body">‏למנהל הקבצים המתקדם יש שם חדש ומראה חדש: FilOS. אייקון חדש, צבעים חדשים — ובעדכונים הבאים יגיעו עוד איורים ואנימציות חדשים.</string>
 
     <string name="nav_drawer_open">פתח תפריט ניווט</string>
     <string name="nav_browse">עיון בקבצים</string>
@@ -110,7 +112,7 @@
     <string name="permissions_section">הרשאות</string>
     <string name="permissions_granted_count">גישה ניתנה כרגע ל-%d תיקיות</string>
     <string name="permissions_open_system_settings">פתח הגדרות מערכת</string>
-    <string name="permissions_protected_paths_explanation">EFM מסרבת ליצור, לשנות שם, להעביר, להעתיק, למחוק או לחלץ אל תוך Android/data,‏ Android/obb, או אחסון פרטי של אפליקציה אחרת — גם בתוך תיקייה שניתנה לה גישה אליה — אלו מיקומי מערכת מוגנים, לא רק לא מומלצים.</string>
+    <string name="permissions_protected_paths_explanation">FilOS מסרבת ליצור, לשנות שם, להעביר, להעתיק, למחוק או לחלץ אל תוך Android/data,‏ Android/obb, או אחסון פרטי של אפליקציה אחרת — גם בתוך תיקייה שניתנה לה גישה אליה — אלו מיקומי מערכת מוגנים, לא רק לא מומלצים.</string>
 
     <string name="display_section">תצוגה</string>
     <string name="view_mode_menu">מצב תצוגה</string>
@@ -339,7 +341,7 @@
     <string name="storage_advisor_reason_not_modified_recently">לא השתנה זמן מה</string>
     <string name="storage_advisor_reason_orphaned_app_folder">תיקייה שנותרה מאפליקציה שהוסרה</string>
     <string name="storage_advisor_reason_empty_folder">תיקייה ריקה</string>
-    <string name="storage_advisor_reason_app_cache">נתונים זמניים ש-Extended File Manager שומר לשימושה — בטוח לנקות</string>
+    <string name="storage_advisor_reason_app_cache">נתונים זמניים ש-FilOS שומר לשימושה — בטוח לנקות</string>
     <string name="storage_advisor_app_cache_name">מטמון האפליקציה</string>
     <string name="storage_advisor_reason_temp_file_pattern">קובץ זמני (%1$s)</string>
     <string name="storage_advisor_reason_unrecognized_extension">סיומת קובץ לא שגרתית (%1$s) — שווה לבדוק</string>
@@ -497,7 +499,7 @@
     <string name="update_download_action">הורדה</string>
     <string name="update_later_action">אחר כך</string>
     <string name="update_permission_title">אפשר התקנת עדכונים</string>
-    <string name="update_permission_message">כדי להתקין את העדכון, אפשר ל-Extended File Manager להתקין אפליקציות ממקורות לא ידועים במסך הבא.</string>
+    <string name="update_permission_message">כדי להתקין את העדכון, אפשר ל-FilOS להתקין אפליקציות ממקורות לא ידועים במסך הבא.</string>
     <string name="update_permission_open_settings">פתח הגדרות</string>
     <string name="update_permission_cancel">ביטול</string>
     <string name="update_downloading">מוריד עדכון…</string>
@@ -511,8 +513,8 @@
     <string name="update_error_network">לא ניתן לבדוק עדכונים. בדוק את החיבור שלך ונסה שוב.</string>
     <string name="share_app_whatsapp_action">שתף בוואטסאפ</string>
     <string name="share_app_email_action">שתף במייל</string>
-    <string name="share_app_text">הכירו את Extended File Manager, מנהל קבצים לאנדרואיד: %s</string>
-    <string name="share_app_email_subject">Extended File Manager</string>
+    <string name="share_app_text">הכירו את FilOS, מנהל קבצים לאנדרואיד: %s</string>
+    <string name="share_app_email_subject">FilOS</string>
     <string name="shortcut_duplicates_short">כפילויות</string>
     <string name="shortcut_duplicates_long">סריקת כפילויות</string>
     <string name="shortcut_favorites_short">מועדפים</string>
@@ -523,7 +525,7 @@
     <string name="onboarding_next">הבא</string>
     <string name="onboarding_get_started">בואו נתחיל</string>
     <string name="onboarding_page_indicator">עמוד %1$d מתוך %2$d</string>
-    <string name="onboarding_welcome_title">ברוכים הבאים ל-Extended File Manager</string>
+    <string name="onboarding_welcome_title">ברוכים הבאים ל-FilOS</string>
     <string name="onboarding_welcome_body">מנהל קבצים מהיר ופרטי עם לוח מחוונים הניתן להתאמה אישית, אבטחה מובנית וכלים לשמירה על סדר באחסון.</string>
     <string name="onboarding_browse_title">עיינו וארגנו</string>
     <string name="onboarding_browse_body">עיינו בקבצים, סמנו מועדפים, תייגו את מה שחשוב, ומצאו כל דבר בעזרת סינון וחיפוש רבי-עוצמה.</string>
@@ -533,7 +535,7 @@
     <string name="onboarding_security_body">נעלו קבצים רגישים בכספת, הגנו על האפליקציה עם נעילת אפליקציה, ועקבו אחר כל פעולה ביומן הביקורת.</string>
     <string name="tile_storage_label">אחסון</string>
     <string name="tile_storage_subtitle">%s פנויים</string>
-    <string name="external_open_title">פתיחה באמצעות Extended File Manager</string>
+    <string name="external_open_title">פתיחה באמצעות FilOS</string>
     <string name="external_open_save_copy">שמירת עותק</string>
     <string name="external_open_saved">עותק נשמר בקבצים שלך</string>
     <string name="external_open_unknown_name">קובץ</string>

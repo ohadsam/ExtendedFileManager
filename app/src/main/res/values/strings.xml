@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Extended File Manager</string>
+    <string name="app_name">FilOS</string>
 
     <string name="whats_new_title">What\'s new</string>
     <string name="whats_new_got_it">Got it</string>
@@ -13,7 +13,9 @@
     <string name="whats_new_v74_title">Smaller visual fixes</string>
     <string name="whats_new_v74_body">A few things look and work better now: the top bar no longer wraps onto two lines while browsing, Settings\' appearance, language and display choices are more compact, and a few messages no longer show a stray \"--\".</string>
     <string name="whats_new_v97_title">Open files from any app</string>
-    <string name="whats_new_v97_body">EFM now shows up in the system\'s "Open with" menu for any file. Pick it to extract a ZIP, 7z, or RAR archive, or save a copy of anything else straight into your files.</string>
+    <string name="whats_new_v97_body">FilOS now shows up in the system\'s "Open with" menu for any file. Pick it to extract a ZIP, 7z, or RAR archive, or save a copy of anything else straight into your files.</string>
+    <string name="whats_new_v99_title">Say hello to FilOS</string>
+    <string name="whats_new_v99_body">Extended File Manager has a new name and a new look: FilOS. New icon, new colors -- more new illustrations and animations are on the way in the next few updates.</string>
 
     <string name="nav_drawer_open">Open navigation menu</string>
     <string name="nav_browse">Browse</string>
@@ -86,7 +88,7 @@
     <string name="search_save_dialog_title">Save search</string>
 
     <string name="grant_access_title">Grant folder access</string>
-    <string name="grant_access_body">Choose a folder to let Extended File Manager browse it. You can grant access to more folders later.</string>
+    <string name="grant_access_body">Choose a folder to let FilOS browse it. You can grant access to more folders later.</string>
     <string name="grant_access_button">Choose folder</string>
 
     <string name="folder_empty">This folder is empty</string>
@@ -110,7 +112,7 @@
     <string name="permissions_section">Permissions</string>
     <string name="permissions_granted_count">%d folder(s) currently granted access</string>
     <string name="permissions_open_system_settings">Open system settings</string>
-    <string name="permissions_protected_paths_explanation">EFM refuses to create, rename, move, copy, delete, or extract into Android/data, Android/obb, or another app\'s private storage, even inside a folder you\'ve granted access to — these are protected system locations, not just off-limits by convention.</string>
+    <string name="permissions_protected_paths_explanation">FilOS refuses to create, rename, move, copy, delete, or extract into Android/data, Android/obb, or another app\'s private storage, even inside a folder you\'ve granted access to — these are protected system locations, not just off-limits by convention.</string>
 
     <string name="display_section">Display</string>
     <string name="view_mode_menu">View mode</string>
@@ -171,7 +173,7 @@
     <string name="audit_action_remove_from_vault">Removed from Vault</string>
 
     <string name="help_section">User guide</string>
-    <string name="help_user_guide">Learn what Extended File Manager can do</string>
+    <string name="help_user_guide">Learn what FilOS can do</string>
 
     <string name="backup_section">Backup &amp; restore</string>
     <string name="backup_subtitle">Save your settings to a file, or restore them on this or another device</string>
@@ -339,7 +341,7 @@
     <string name="storage_advisor_reason_not_modified_recently">Not modified in a while</string>
     <string name="storage_advisor_reason_orphaned_app_folder">Leftover folder from an uninstalled app</string>
     <string name="storage_advisor_reason_empty_folder">Empty folder</string>
-    <string name="storage_advisor_reason_app_cache">Temporary data Extended File Manager keeps for its own use — safe to clear</string>
+    <string name="storage_advisor_reason_app_cache">Temporary data FilOS keeps for its own use — safe to clear</string>
     <string name="storage_advisor_app_cache_name">App cache</string>
     <string name="storage_advisor_reason_temp_file_pattern">Temporary file (%1$s)</string>
     <string name="storage_advisor_reason_unrecognized_extension">Unusual file extension (%1$s) — worth a look</string>
@@ -497,7 +499,7 @@
     <string name="update_download_action">Download</string>
     <string name="update_later_action">Later</string>
     <string name="update_permission_title">Allow installing updates</string>
-    <string name="update_permission_message">To install this update, allow Extended File Manager to install unknown apps in the next screen.</string>
+    <string name="update_permission_message">To install this update, allow FilOS to install unknown apps in the next screen.</string>
     <string name="update_permission_open_settings">Open settings</string>
     <string name="update_permission_cancel">Cancel</string>
     <string name="update_downloading">Downloading update…</string>
@@ -511,8 +513,8 @@
     <string name="update_error_network">Couldn\'t check for updates. Check your connection and try again.</string>
     <string name="share_app_whatsapp_action">Share via WhatsApp</string>
     <string name="share_app_email_action">Share via email</string>
-    <string name="share_app_text">Check out Extended File Manager, a file manager for Android: %s</string>
-    <string name="share_app_email_subject">Extended File Manager</string>
+    <string name="share_app_text">Check out FilOS, a file manager for Android: %s</string>
+    <string name="share_app_email_subject">FilOS</string>
     <string name="shortcut_duplicates_short">Duplicates</string>
     <string name="shortcut_duplicates_long">Scan duplicates</string>
     <string name="shortcut_favorites_short">Favorites</string>
@@ -523,7 +525,7 @@
     <string name="onboarding_next">Next</string>
     <string name="onboarding_get_started">Get started</string>
     <string name="onboarding_page_indicator">Page %1$d of %2$d</string>
-    <string name="onboarding_welcome_title">Welcome to Extended File Manager</string>
+    <string name="onboarding_welcome_title">Welcome to FilOS</string>
     <string name="onboarding_welcome_body">A fast, private file manager with a customizable dashboard, built-in security, and tools to keep your storage tidy.</string>
     <string name="onboarding_browse_title">Browse and organize</string>
     <string name="onboarding_browse_body">Browse your files, star favorites, tag what matters, and find anything with powerful filters and search.</string>
@@ -533,7 +535,7 @@
     <string name="onboarding_security_body">Lock sensitive files in the Vault, protect the app with App Lock, and review every action in the audit trail.</string>
     <string name="tile_storage_label">Storage</string>
     <string name="tile_storage_subtitle">%s free</string>
-    <string name="external_open_title">Open with Extended File Manager</string>
+    <string name="external_open_title">Open with FilOS</string>
     <string name="external_open_save_copy">Save a copy</string>
     <string name="external_open_saved">Saved a copy to your files</string>
     <string name="external_open_unknown_name">File</string>
