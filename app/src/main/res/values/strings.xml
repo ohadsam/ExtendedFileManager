@@ -16,6 +16,8 @@
     <string name="whats_new_v97_body">FilOS now shows up in the system\'s "Open with" menu for any file. Pick it to extract a ZIP, 7z, or RAR archive, or save a copy of anything else straight into your files.</string>
     <string name="whats_new_v99_title">Say hello to FilOS</string>
     <string name="whats_new_v99_body">Extended File Manager has a new name and a new look: FilOS. New icon, new colors -- more new illustrations and animations are on the way in the next few updates.</string>
+    <string name="whats_new_v100_title">Onboarding, animated</string>
+    <string name="whats_new_v100_body">The welcome tour now has FilOS\'s own illustrated animations instead of plain icons.</string>
 
     <string name="nav_drawer_open">Open navigation menu</string>
     <string name="nav_browse">Browse</string>

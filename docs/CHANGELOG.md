@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.48.0 (2026-12-29)
+
+- The first-launch onboarding tour now shows the FilOS brand kit's own
+  illustrated, animated hero art on each page (a looping Lottie animation),
+  instead of plain Material icons -- with a static illustration fallback for
+  dark theme and for the system's "remove animations" accessibility setting.
+
 ## v0.47.0 (2026-12-29)
 
 - The app has a new name and look: **FilOS** (formerly "Extended File Manager").

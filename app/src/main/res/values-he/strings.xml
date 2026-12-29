@@ -16,6 +16,8 @@
     <string name="whats_new_v97_body">‏FilOS מופיעה כעת בתפריט המערכת "פתיחה באמצעות" עבור כל קובץ. בחרו בה כדי לחלץ ארכיון ZIP,‏ 7z או RAR, או לשמור עותק של כל קובץ אחר ישירות לקבצים שלכם.</string>
     <string name="whats_new_v99_title">‏הכירו את FilOS</string>
     <string name="whats_new_v99_body">‏למנהל הקבצים המתקדם יש שם חדש ומראה חדש: FilOS. אייקון חדש, צבעים חדשים — ובעדכונים הבאים יגיעו עוד איורים ואנימציות חדשים.</string>
+    <string name="whats_new_v100_title">‏מסך פתיחה, מונפש</string>
+    <string name="whats_new_v100_body">‏למסכי ברוכים הבאים יש עכשיו אנימציות מאוירות משל FilOS במקום אייקונים פשוטים.</string>
 
     <string name="nav_drawer_open">פתח תפריט ניווט</string>
     <string name="nav_browse">עיון בקבצים</string>
