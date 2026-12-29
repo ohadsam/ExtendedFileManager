@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.FolderOpen
-import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -37,7 +36,7 @@ import com.efm.filemanager.domain.model.previewType
 import com.efm.filemanager.domain.query.groupResult
 import com.efm.filemanager.ui.components.EmptyState
 import com.efm.filemanager.ui.components.EmptyStateAction
-import com.efm.filemanager.ui.components.EmptyStateIllustration
+import com.efm.filemanager.ui.components.EmptyStateVisual
 import com.efm.filemanager.ui.components.FileEntryActions
 import com.efm.filemanager.ui.components.GroupedFileList
 import kotlinx.coroutines.launch
@@ -343,27 +342,25 @@ private fun LoadingState(modifier: Modifier = Modifier) {
 @Composable
 private fun EmptyFolderState(modifier: Modifier = Modifier) {
     EmptyState(
-        icon = Icons.Filled.FolderOpen,
-        title = stringResource(R.string.folder_empty),
-        modifier = modifier,
-        illustration =
-            EmptyStateIllustration(
+        visual =
+            EmptyStateVisual.Illustration(
                 light = R.drawable.filos_illustration_empty_folder,
                 dark = R.drawable.filos_illustration_empty_folder_dark,
             ),
+        title = stringResource(R.string.folder_empty),
+        modifier = modifier,
     )
 }
 
 @Composable
 private fun NoMatchesState(modifier: Modifier = Modifier) {
     EmptyState(
-        icon = Icons.Filled.SearchOff,
-        title = stringResource(R.string.no_matches),
-        modifier = modifier,
-        illustration =
-            EmptyStateIllustration(
+        visual =
+            EmptyStateVisual.Illustration(
                 light = R.drawable.filos_illustration_empty_search,
                 dark = R.drawable.filos_illustration_empty_search_dark,
             ),
+        title = stringResource(R.string.no_matches),
+        modifier = modifier,
     )
 }
