@@ -21,8 +21,11 @@ import com.efm.filemanager.domain.model.toDuplicateRecommendations
 import com.efm.filemanager.ui.feature.preview.PreviewSessionHolder
 import com.efm.filemanager.ui.feature.preview.buildPreviewSession
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -30,6 +33,12 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 private const val STOP_TIMEOUT_MS = 5_000L
+
+sealed interface StorageAdvisorEvent {
+    data class CleanedUp(
+        val count: Int,
+    ) : StorageAdvisorEvent
+}
 
 @HiltViewModel
 class StorageAdvisorViewModel
@@ -53,6 +62,9 @@ class StorageAdvisorViewModel
                 StorageAdvisorUiState(runState, progress, merged, fileMetadataRepository.resolveStagedEntries())
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), StorageAdvisorUiState())
 
+        private val _events = MutableSharedFlow<StorageAdvisorEvent>()
+        val events: SharedFlow<StorageAdvisorEvent> = _events.asSharedFlow()
+
         fun startScan() {
             val request = OneTimeWorkRequestBuilder<StorageAdvisorScanWorker>().build()
             workManager.enqueueUniqueWork(ADVISOR_SCAN_WORK_NAME, ExistingWorkPolicy.REPLACE, request)
@@ -64,13 +76,27 @@ class StorageAdvisorViewModel
 
         /** Dedupes by uri first -- deleting a file removes every category row for it in one go. */
         fun deleteRecommendations(items: List<StorageRecommendation>) {
+            viewModelScope.launch { performDelete(items) }
+        }
+
+        /**
+         * The "clean up all" entry point -- same deletion as [deleteRecommendations], but emits
+         * a completion event so the screen can show the brand success animation.
+         */
+        fun cleanUpAll(items: List<StorageRecommendation>) {
             viewModelScope.launch {
-                items.distinctBy { it.entry.uri }.forEach { recommendation ->
-                    if (recommendation.category == StorageRecommendationCategory.DUPLICATE) {
-                        duplicateScanRepository.deleteFile(recommendation.entry)
-                    } else {
-                        storageAdvisorRepository.deleteRecommendation(recommendation)
-                    }
+                val count = items.distinctBy { it.entry.uri }.size
+                performDelete(items)
+                _events.emit(StorageAdvisorEvent.CleanedUp(count))
+            }
+        }
+
+        private suspend fun performDelete(items: List<StorageRecommendation>) {
+            items.distinctBy { it.entry.uri }.forEach { recommendation ->
+                if (recommendation.category == StorageRecommendationCategory.DUPLICATE) {
+                    duplicateScanRepository.deleteFile(recommendation.entry)
+                } else {
+                    storageAdvisorRepository.deleteRecommendation(recommendation)
                 }
             }
         }

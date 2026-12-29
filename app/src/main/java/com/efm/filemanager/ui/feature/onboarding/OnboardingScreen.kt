@@ -1,6 +1,5 @@
 package com.efm.filemanager.ui.feature.onboarding
 
-import android.provider.Settings
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -20,13 +19,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -39,6 +36,7 @@ import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.animateLottieCompositionAsState
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.efm.filemanager.R
+import com.efm.filemanager.ui.components.isReducedMotionEnabled
 import kotlinx.coroutines.launch
 
 /**
@@ -78,15 +76,6 @@ fun OnboardingScreen(onComplete: () -> Unit) {
 }
 
 private const val HERO_SIZE_DP = 240
-
-/** True when the system "remove animations" accessibility setting is on. */
-@Composable
-private fun isReducedMotionEnabled(): Boolean {
-    val context = LocalContext.current
-    return remember {
-        Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
-    }
-}
 
 @Composable
 private fun OnboardingPageBody(page: OnboardingPage) {

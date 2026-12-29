@@ -4,9 +4,11 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.FolderOpen
@@ -17,6 +19,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshState
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -26,9 +31,16 @@ import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.airbnb.lottie.compose.LottieAnimation
+import com.airbnb.lottie.compose.LottieCompositionSpec
+import com.airbnb.lottie.compose.LottieConstants
+import com.airbnb.lottie.compose.animateLottieCompositionAsState
+import com.airbnb.lottie.compose.rememberLottieComposition
 import com.efm.filemanager.R
+import com.efm.filemanager.data.local.CloudUploadEntity
 import com.efm.filemanager.domain.model.FileEntry
 import com.efm.filemanager.domain.model.FileTag
 import com.efm.filemanager.domain.model.PreviewType
@@ -39,6 +51,8 @@ import com.efm.filemanager.ui.components.EmptyStateAction
 import com.efm.filemanager.ui.components.EmptyStateVisual
 import com.efm.filemanager.ui.components.FileEntryActions
 import com.efm.filemanager.ui.components.GroupedFileList
+import com.efm.filemanager.ui.components.isReducedMotionEnabled
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 @Composable
@@ -138,28 +152,67 @@ private fun BrowseScaffold(
             )
         },
     ) { innerPadding ->
-        Column(modifier = Modifier.padding(innerPadding)) {
-            if (activeUploads.isNotEmpty()) {
-                UploadStatusBanner(uploads = activeUploads, onRetry = viewModel::retryUpload, onDismiss = viewModel::dismissUpload)
-            }
-            PullToRefreshBox(isRefreshing = uiState.isRefreshing, onRefresh = viewModel::refresh, modifier = Modifier.weight(1f)) {
-                BrowseBody(
-                    uiState = uiState,
-                    selectedUris = inputs.selectedUris,
-                    modifier = Modifier.fillMaxSize(),
-                    actions =
-                        BrowseBodyActions(
-                            onGrantClick = onGrantClick,
-                            onEntryClick = { entry -> onFileEntryTapped(entry, inputs.selectedUris, viewModel, navActions.onOpenPreview) },
-                            swipeActions =
-                                BrowseSwipeActions(
-                                    onFavorite = { entry -> scope.launch { viewModel.metadataActions.toggleFavorite(listOf(entry)) } },
-                                    onDelete = { entry -> viewModel.deleteEntries(listOf(entry)) },
-                                ),
-                        ),
-                )
-            }
+        BrowseScaffoldContent(
+            modifier = Modifier.padding(innerPadding),
+            inputs = inputs,
+            activeUploads = activeUploads,
+            onGrantClick = onGrantClick,
+            scope = scope,
+        )
+    }
+}
+
+@Composable
+private fun BrowseScaffoldContent(
+    modifier: Modifier,
+    inputs: BrowseScaffoldInputs,
+    activeUploads: List<CloudUploadEntity>,
+    onGrantClick: () -> Unit,
+    scope: CoroutineScope,
+) {
+    val uiState = inputs.uiState
+    val navActions = inputs.navActions
+    val viewModel = inputs.viewModel
+    Column(modifier = modifier) {
+        if (activeUploads.isNotEmpty()) {
+            UploadStatusBanner(uploads = activeUploads, onRetry = viewModel::retryUpload, onDismiss = viewModel::dismissUpload)
         }
+        val pullToRefreshState = rememberPullToRefreshState()
+        PullToRefreshBox(
+            isRefreshing = uiState.isRefreshing,
+            onRefresh = viewModel::refresh,
+            state = pullToRefreshState,
+            indicator = { BrowseRefreshIndicator(isRefreshing = uiState.isRefreshing, state = pullToRefreshState) },
+            modifier = Modifier.weight(1f),
+        ) {
+            BrowseBody(
+                uiState = uiState,
+                selectedUris = inputs.selectedUris,
+                modifier = Modifier.fillMaxSize(),
+                actions =
+                    BrowseBodyActions(
+                        onGrantClick = onGrantClick,
+                        onEntryClick = { entry -> onFileEntryTapped(entry, inputs.selectedUris, viewModel, navActions.onOpenPreview) },
+                        swipeActions =
+                            BrowseSwipeActions(
+                                onFavorite = { entry -> scope.launch { viewModel.metadataActions.toggleFavorite(listOf(entry)) } },
+                                onDelete = { entry -> viewModel.deleteEntries(listOf(entry)) },
+                            ),
+                    ),
+            )
+        }
+    }
+}
+
+@Composable
+private fun BoxScope.BrowseRefreshIndicator(
+    isRefreshing: Boolean,
+    state: PullToRefreshState,
+) {
+    if (isRefreshing && !isReducedMotionEnabled()) {
+        BrowseRefreshSpinner(modifier = Modifier.align(Alignment.TopCenter))
+    } else {
+        PullToRefreshDefaults.Indicator(modifier = Modifier.align(Alignment.TopCenter), isRefreshing = isRefreshing, state = state)
     }
 }
 
@@ -363,4 +416,12 @@ private fun NoMatchesState(modifier: Modifier = Modifier) {
         title = stringResource(R.string.no_matches),
         modifier = modifier,
     )
+}
+
+/** FilOS's own brand spinner, shown in place of the default Material indicator while refreshing. */
+@Composable
+private fun BrowseRefreshSpinner(modifier: Modifier = Modifier) {
+    val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.filos_anim_spinner))
+    val progress by animateLottieCompositionAsState(composition, iterations = LottieConstants.IterateForever)
+    LottieAnimation(composition, progress, modifier = modifier.padding(top = 16.dp).size(40.dp))
 }

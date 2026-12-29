@@ -22,6 +22,8 @@
     <string name="whats_new_v101_body">Empty folders, search results, duplicates, and favorites now show FilOS\'s own illustrations instead of a plain icon.</string>
     <string name="whats_new_v102_title">New icons for Browse, Duplicates, Vault, and Statistics</string>
     <string name="whats_new_v102_body">The navigation menu, the "Open with" archive screen, and the uploads section now use FilOS\'s own hand-drawn icons.</string>
+    <string name="whats_new_v103_title">A friendlier refresh and cleanup</string>
+    <string name="whats_new_v103_body">Pulling to refresh in Browse, and tapping "Clean up all" in the Storage Advisor, now show FilOS\'s own animations.</string>
 
     <string name="nav_drawer_open">Open navigation menu</string>
     <string name="nav_browse">Browse</string>
@@ -366,6 +368,7 @@
     <string name="storage_advisor_unused_months">%d months</string>
     <string name="storage_advisor_settings_staged_review">Staged review window</string>
     <string name="storage_advisor_staged_review_days">%d days</string>
+    <string name="storage_advisor_cleanup_success">%d item(s) cleaned up</string>
 
     <string name="nav_vault">Vault</string>
     <string name="vault_setup_title">Set a vault password</string>

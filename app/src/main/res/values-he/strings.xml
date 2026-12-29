@@ -22,6 +22,8 @@
     <string name="whats_new_v101_body">‏תיקיות ריקות, תוצאות חיפוש, כפילויות ומועדפים מציגים כעת איורים משל FilOS במקום אייקון פשוט.</string>
     <string name="whats_new_v102_title">‏אייקונים חדשים לעיון, כפילויות, הכספת והסטטיסטיקה</string>
     <string name="whats_new_v102_body">‏תפריט הניווט, מסך הארכיונים ב"פתיחה באמצעות" ואזור ההעלאות משתמשים כעת באייקונים המצוירים של FilOS.</string>
+    <string name="whats_new_v103_title">‏רענון וניקוי ידידותיים יותר</string>
+    <string name="whats_new_v103_body">‏משיכה לרענון במסך העיון, ולחיצה על "נקה הכל" ביועץ האחסון, מציגות כעת אנימציות משל FilOS.</string>
 
     <string name="nav_drawer_open">פתח תפריט ניווט</string>
     <string name="nav_browse">עיון בקבצים</string>
@@ -366,6 +368,7 @@
     <string name="storage_advisor_unused_months">%d חודשים</string>
     <string name="storage_advisor_settings_staged_review">חלון סקירה לפריטים מסומנים</string>
     <string name="storage_advisor_staged_review_days">%d ימים</string>
+    <string name="storage_advisor_cleanup_success">‏%d פריטים נוקו</string>
 
     <string name="nav_vault">כספת</string>
     <string name="vault_setup_title">הגדר סיסמת כספת</string>
