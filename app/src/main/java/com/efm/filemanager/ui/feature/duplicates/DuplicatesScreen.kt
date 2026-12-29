@@ -12,7 +12,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.FileCopy
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.DropdownMenu
@@ -51,6 +50,7 @@ import com.efm.filemanager.domain.model.FileEntry
 import com.efm.filemanager.domain.model.FileTag
 import com.efm.filemanager.ui.components.ConfirmDangerousActionDialog
 import com.efm.filemanager.ui.components.EmptyState
+import com.efm.filemanager.ui.components.EmptyStateVisual
 import com.efm.filemanager.ui.components.FavoriteCollectionPickerDialog
 import com.efm.filemanager.ui.components.MetadataMenuItems
 import com.efm.filemanager.ui.components.MetadataQuickActions
@@ -452,5 +452,12 @@ private fun ScanProgressBar(progress: ScanProgress?) {
 
 @Composable
 private fun DuplicatesEmptyState() {
-    EmptyState(icon = Icons.Filled.FileCopy, title = stringResource(R.string.duplicates_empty))
+    EmptyState(
+        visual =
+            EmptyStateVisual.Illustration(
+                light = R.drawable.filos_illustration_empty_duplicates,
+                dark = R.drawable.filos_illustration_empty_duplicates_dark,
+            ),
+        title = stringResource(R.string.duplicates_empty),
+    )
 }

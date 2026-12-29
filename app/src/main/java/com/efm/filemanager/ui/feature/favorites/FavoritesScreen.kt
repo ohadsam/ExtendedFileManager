@@ -16,7 +16,6 @@ import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -55,6 +54,7 @@ import com.efm.filemanager.domain.model.PreviewType
 import com.efm.filemanager.domain.model.previewType
 import com.efm.filemanager.ui.components.ConfirmDangerousActionDialog
 import com.efm.filemanager.ui.components.EmptyState
+import com.efm.filemanager.ui.components.EmptyStateVisual
 import com.efm.filemanager.ui.components.FileRow
 import com.efm.filemanager.ui.components.ShareLauncher
 import com.efm.filemanager.ui.feature.filedetails.FileDetailsSheet
@@ -344,7 +344,15 @@ private fun onDragCrossedRow(
 
 @Composable
 private fun FavoritesEmptyState(modifier: Modifier = Modifier) {
-    EmptyState(icon = Icons.Filled.Star, title = stringResource(R.string.favorites_empty), modifier = modifier)
+    EmptyState(
+        visual =
+            EmptyStateVisual.Illustration(
+                light = R.drawable.filos_illustration_empty_favorites,
+                dark = R.drawable.filos_illustration_empty_favorites_dark,
+            ),
+        title = stringResource(R.string.favorites_empty),
+        modifier = modifier,
+    )
 }
 
 private data class CollectionRowDrag(
