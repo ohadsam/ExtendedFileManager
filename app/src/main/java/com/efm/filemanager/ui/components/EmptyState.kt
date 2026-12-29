@@ -28,9 +28,14 @@ private val ILLUSTRATION_SIZE = 160.dp
  * are pre-recolored per theme rather than designed to be recolored at runtime).
  */
 sealed interface EmptyStateVisual {
-    data class Icon(val icon: ImageVector) : EmptyStateVisual
+    data class Icon(
+        val icon: ImageVector,
+    ) : EmptyStateVisual
 
-    data class Illustration(@DrawableRes val light: Int, @DrawableRes val dark: Int) : EmptyStateVisual
+    data class Illustration(
+        @DrawableRes val light: Int,
+        @DrawableRes val dark: Int,
+    ) : EmptyStateVisual
 }
 
 /**
