@@ -24,6 +24,8 @@
     <string name="whats_new_v102_body">The navigation menu, the "Open with" archive screen, and the uploads section now use FilOS\'s own hand-drawn icons.</string>
     <string name="whats_new_v103_title">A friendlier refresh and cleanup</string>
     <string name="whats_new_v103_body">Pulling to refresh in Browse, and tapping "Clean up all" in the Storage Advisor, now show FilOS\'s own animations.</string>
+    <string name="whats_new_v104_title">A new onboarding page, and the FilOS logo in Settings</string>
+    <string name="whats_new_v104_body">The welcome tour now has a page about zipping and unzipping files, and Settings\' About section now shows the FilOS logo.</string>
 
     <string name="nav_drawer_open">Open navigation menu</string>
     <string name="nav_browse">Browse</string>
@@ -538,6 +540,8 @@
     <string name="onboarding_welcome_body">A fast, private file manager with a customizable dashboard, built-in security, and tools to keep your storage tidy.</string>
     <string name="onboarding_browse_title">Browse and organize</string>
     <string name="onboarding_browse_body">Browse your files, star favorites, tag what matters, and find anything with powerful filters and search.</string>
+    <string name="onboarding_extract_title">Zip and unzip anywhere</string>
+    <string name="onboarding_extract_body">Compress files into an archive or extract one in a tap -- even a file shared from another app.</string>
     <string name="onboarding_cleanup_title">Clean up smarter</string>
     <string name="onboarding_cleanup_body">Find duplicate files and get advice on large or unused files taking up space, with one-tap cleanup.</string>
     <string name="onboarding_security_title">Keep it secure</string>

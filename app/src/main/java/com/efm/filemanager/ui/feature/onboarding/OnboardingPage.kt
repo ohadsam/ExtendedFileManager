@@ -39,6 +39,14 @@ val onboardingPages =
             bodyRes = R.string.onboarding_browse_body,
         ),
         OnboardingPage(
+            animationRes = R.raw.filos_anim_onboarding_extract,
+            illustrationRes = R.drawable.filos_illustration_onboarding_extract,
+            illustrationResDark = R.drawable.filos_illustration_onboarding_extract_dark,
+            loopAnimation = true,
+            titleRes = R.string.onboarding_extract_title,
+            bodyRes = R.string.onboarding_extract_body,
+        ),
+        OnboardingPage(
             animationRes = R.raw.filos_anim_onboarding_dashboard,
             illustrationRes = R.drawable.filos_illustration_onboarding_dashboard,
             illustrationResDark = R.drawable.filos_illustration_onboarding_dashboard_dark,
