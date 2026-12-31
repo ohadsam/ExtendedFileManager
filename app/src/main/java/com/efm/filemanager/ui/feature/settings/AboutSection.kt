@@ -4,20 +4,25 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.efm.filemanager.R
 import com.efm.filemanager.data.share.AppShareFactory
 
 private const val APP_SHARE_URL = "https://github.com/ohadsam/ExtendedFileManager"
+private val LOGO_HEIGHT = 28.dp
 
 /** Pulled out of `SettingsScreen.kt` to keep that file under detekt's `TooManyFunctions` threshold. */
 @Composable
@@ -31,6 +36,14 @@ internal fun AboutSection(
         SectionHeader(
             title = stringResource(R.string.about_section),
             infoDescription = stringResource(R.string.about_info_body),
+        )
+        Image(
+            painter =
+                painterResource(
+                    if (isSystemInDarkTheme()) R.drawable.filos_logo_horizontal_dark else R.drawable.filos_logo_horizontal,
+                ),
+            contentDescription = stringResource(R.string.app_name),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).height(LOGO_HEIGHT),
         )
         Text(
             text = stringResource(R.string.about_version, appVersionName),

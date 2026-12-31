@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.52.0 (2026-12-31)
+
+- The onboarding tour has a new page about zipping and unzipping files,
+  using the brand kit's last previously-unused illustration/animation pair.
+- Settings' About section now shows the FilOS logo above the version line.
+
 ## v0.51.0 (2026-12-29)
 
 - Browse's pull-to-refresh spinner now shows FilOS's own brand animation
