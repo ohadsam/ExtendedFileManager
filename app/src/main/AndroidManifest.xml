@@ -37,6 +37,7 @@
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:localeConfig="@xml/locales_config"
         android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"
         android:theme="@style/Theme.ExtendedFileManager">
@@ -130,6 +131,18 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_info_recent_files" />
         </receiver>
+
+        <!-- Backs AppCompatDelegate.setApplicationLocales() below API 33: without this,
+             the per-app language choice made in Settings is not reliably restored after the
+             process is killed and relaunched (it silently falls back to the device locale). -->
+        <service
+            android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
+            android:enabled="false"
+            android:exported="false">
+            <meta-data
+                android:name="autoStoreLocales"
+                android:value="true" />
+        </service>
 
         <!-- Cross-cutting polish: a Quick Settings tile (Settings > notification shade) showing
              free storage at a glance, opening the Storage Advisor screen on tap. android:exported
