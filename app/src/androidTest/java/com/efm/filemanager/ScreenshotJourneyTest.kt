@@ -3,6 +3,7 @@ package com.efm.filemanager
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.UiDevice
+import org.junit.BeforeClass
 import org.junit.Rule
 import org.junit.Test
 
@@ -26,6 +27,9 @@ import org.junit.Test
  * shared storage and drives the real system folder picker to grant access to them, so the
  * screenshots show a populated app rather than an empty first-launch state -- still entirely real
  * app code running over real files on disk, never a hand-edited image.
+ *
+ * [BeforeClass] marks onboarding as already seen (see [markOnboardingComplete]) so the cold-started
+ * activity lands on the Dashboard directly, since this walk isn't testing the first-launch flow.
  */
 class ScreenshotJourneyTest {
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
@@ -34,5 +38,13 @@ class ScreenshotJourneyTest {
     @Test
     fun journey() {
         ScreenshotJourneySupport(rule, device).run(filePrefix = "")
+    }
+
+    companion object {
+        @JvmStatic
+        @BeforeClass
+        fun skipOnboarding() {
+            markOnboardingComplete()
+        }
     }
 }

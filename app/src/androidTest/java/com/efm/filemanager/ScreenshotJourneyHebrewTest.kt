@@ -30,6 +30,7 @@ class ScreenshotJourneyHebrewTest {
         @JvmStatic
         @BeforeClass
         fun setHebrewLocale() {
+            markOnboardingComplete()
             InstrumentationRegistry.getInstrumentation().runOnMainSync {
                 AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("he"))
             }

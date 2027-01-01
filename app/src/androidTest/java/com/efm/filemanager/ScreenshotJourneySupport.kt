@@ -1,5 +1,6 @@
 package com.efm.filemanager
 
+import android.content.Context
 import android.graphics.Bitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
@@ -9,14 +10,29 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.platform.io.PlatformTestStorageRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
+import com.efm.filemanager.data.prefs.PreferencesRepository
 import com.efm.filemanager.ui.nav.EfmDestination
+import kotlinx.coroutines.runBlocking
 
 internal const val SEED_DIR = "/sdcard/Download/EFM_Demo"
+
+/**
+ * Marks onboarding as already seen, so a cold-started [MainActivity] renders the Dashboard
+ * directly instead of the first-launch [com.efm.filemanager.ui.feature.onboarding.OnboardingScreen].
+ * Must run from `@BeforeClass`, before the test rule launches the activity -- by the time [run]
+ * executes, [com.efm.filemanager.ui.feature.onboarding.OnboardingViewModel] has already read (and
+ * latched) the old value.
+ */
+internal fun markOnboardingComplete() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    runBlocking { PreferencesRepository(context).setHasCompletedOnboarding(true) }
+}
 
 // A minimal valid 1x1 PNG, reused for both halves of the seeded duplicate pair.
 internal const val TINY_PNG_BASE64 =
