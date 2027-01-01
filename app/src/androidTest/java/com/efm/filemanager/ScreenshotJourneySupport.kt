@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -28,7 +29,10 @@ private typealias JourneyRule = AndroidComposeTestRule<ActivityScenarioRule<Main
  * [ScreenshotJourneyHebrewTest] -- identical steps, run once against whatever locale the activity
  * already launched in (the caller decides that before the rule starts MainActivity).
  */
-internal class ScreenshotJourneySupport(private val rule: JourneyRule, private val device: UiDevice) {
+internal class ScreenshotJourneySupport(
+    private val rule: JourneyRule,
+    private val device: UiDevice,
+) {
     fun run(filePrefix: String) {
         seedSampleFiles()
         grantFolderAccessToSeedDir()
@@ -106,7 +110,13 @@ internal class ScreenshotJourneySupport(private val rule: JourneyRule, private v
 
     private fun openDrawerAndNavigateTo(destination: EfmDestination) {
         val activity = rule.activity
-        rule.onNodeWithContentDescription(activity.getString(R.string.nav_drawer_open)).performClick()
+        val drawerButtonDescription = activity.getString(R.string.nav_drawer_open)
+        // The Compose tree may not have recomposed yet right after a cross-activity return (e.g. from
+        // the DocumentsUI folder picker), so wait for the node to actually exist instead of clicking blind.
+        rule.waitUntil(timeoutMillis = 15_000) {
+            rule.onAllNodesWithContentDescription(drawerButtonDescription).fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.onNodeWithContentDescription(drawerButtonDescription).performClick()
         rule.waitForIdle()
         runCatching { rule.onNodeWithText(activity.getString(destination.labelRes)).performClick() }
         rule.waitForIdle()
