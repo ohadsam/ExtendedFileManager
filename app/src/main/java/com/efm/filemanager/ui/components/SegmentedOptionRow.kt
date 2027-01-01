@@ -8,6 +8,7 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 /** A compact alternative to a column of radio buttons for a short list of single-choice options. */
@@ -28,7 +29,7 @@ fun <T> SegmentedOptionRow(
                 shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
                 selected = option.value == selected,
                 onClick = { onSelect(option.value) },
-                label = { Text(option.label) },
+                label = { Text(option.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             )
         }
     }
